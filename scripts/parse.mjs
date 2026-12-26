@@ -100,3 +100,45 @@ const count = n => { if (!Number.isInteger(n) || n < 0) throw new Error('unexpec
 export const powerBC = t => count(JSON.parse(t).reduce((s, o) => s + o.numCustomersOut, 0));
 export const powerQC = t => count(JSON.parse(t).pannes.reduce((s, o) => s + o[0], 0));
 export const powerNS = t => count(JSON.parse(t).summaryFileData.total_cust_a.val);
+
+// Federal news releases about cyber, from every department on Canada.ca.
+const CYBER = /\bcyber|digital (disruption|resilience)|data breach|\bransomware|\bhack(ed|ers?|ing)\b|perturbations? numérique|rançongiciel|atteinte à la (vie privée|protection des données)|\bpirat(es?|age) informatique/i;
+const NOISE = /hackathon|opening remarks|allocution|\bto announce\b|\bannoncera\b|awards?\b|media advisory|avis aux médias/i;
+export function federal(xml, now = Date.now()) {
+  const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => m[1]);
+  if (!entries.length) throw new Error('no federal news in feed');
+  return entries.map(x => ({ title: tag(x, ['title']), by: tag(x, ['name']), date: iso(tag(x, ['updated'])), link: decode(x.match(/<link\s[^>]*href="([^"]+)/)?.[1] ?? '') }))
+    .filter(i => i.date && now - Date.parse(i.date) < 45 * 864e5 && /^https:\/\/www\.canada\.ca\//.test(i.link) && CYBER.test(i.title) && !NOISE.test(i.title));
+}
+
+// Alert Ready (the system behind phone and TV alerts): active, real, non-weather alerts.
+export function publicAlerts(xml, lang, now = Date.now()) {
+  if (!/<feed[\s>]/.test(xml)) throw new Error('not the public alert feed');
+  const seen = new Set();
+  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => m[1]).flatMap(x => {
+    const has = t => x.includes(`term="${t}"`), sum = tag(x, ['summary']);
+    const ends = Date.parse(sum.match(/Expires: (\S+)/)?.[1] ?? ''), area = (sum.match(/Area: (.*)$/)?.[1] ?? '').slice(0, 160);
+    if (!has(`language=${lang}-CA`) || !has('status=Actual') || has('msgType=Cancel') || has('urgency=Past') || has('category=Met')
+      || /environment canada|environnement canada/i.test(tag(x, ['name'])) || !(ends > now)) return [];
+    const a = { title: tag(x, ['title']), by: tag(x, ['name']), date: iso(tag(x, ['updated'])), area, severe: has('severity=Severe') || has('severity=Extreme') };
+    const key = a.title + area;
+    return seen.has(key) ? [] : (seen.add(key), [a]);
+  });
+}
+
+// CISA's list of software flaws that attackers are using right now.
+export function exploited(text, now = Date.now()) {
+  const j = JSON.parse(text);
+  if (!j.vulnerabilities?.length) throw new Error('unexpected CISA format');
+  const v = j.vulnerabilities.filter(x => /^CVE-\d{4}-\d+$/.test(x.cveID)).sort((a, b) => b.dateAdded.localeCompare(a.dateAdded));
+  return { week: v.filter(x => now - Date.parse(x.dateAdded) < 7 * 864e5).length, total: v.length,
+    items: v.slice(0, 10).map(x => ({ cve: x.cveID, product: `${x.vendorProject} ${x.product}`, what: x.vulnerabilityName, added: x.dateAdded, ransomware: x.knownRansomwareCampaignUse === 'Known' })) };
+}
+
+// Which provinces a headline names, so it can be shown on the map.
+const WHERE = { BC: /\bB\.?C\.?\b|British Columbia|Vancouver|Victoria|Surrey|Kelowna/, AB: /Alberta|Calgary|Edmonton/, SK: /Saskatchewan|Sask\.|Regina|Saskatoon/, MB: /Manitoba|Winnipeg/, ON: /Ontario|Ont\.|Toronto|Ottawa(?!’s|'s)|Hamilton|Sudbury/, QC: /Quebec|Québec|Montr[eé]al/, NB: /New Brunswick|N\.B\.|Moncton|Saint John\b|Fredericton/, NS: /Nova Scotia|N\.S\.|Halifax/, PE: /Prince Edward Island|P\.E\.I\.|Charlottetown/, NL: /Newfoundland|Labrador|N\.L\.|St\. John[’']s/, YT: /Yukon|Whitehorse/, NT: /Northwest Territories|N\.W\.T\.|Yellowknife/, NU: /Nunavut|Iqaluit/ };
+export const provincesIn = t => Object.keys(WHERE).filter(k => WHERE[k].test(t));
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const rss = (title, link, items) => `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(title)}</title><link>${esc(link)}</link><description>${esc(title)}</description>\n${items.map(i =>
+  `<item><title>${esc(`[${i.by}] ${i.title}`)}</title><link>${esc(i.link)}</link><guid>${esc(i.link)}</guid><pubDate>${new Date(i.date).toUTCString()}</pubDate></item>`).join('\n')}\n</channel></rss>\n`;

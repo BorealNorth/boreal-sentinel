@@ -1,0 +1,48 @@
+// Who runs what, and where. Edit this file to add a city or provider, then run
+// `node scripts/build-map.mjs <natural-earth.geojson>` if a city was added or moved.
+export const SITES = {
+  bchydro: ['BC Hydro', 'https://www.bchydro.com/'], enmax: ['ENMAX', 'https://www.enmax.com/'], epcor: ['EPCOR', 'https://www.epcor.com/'],
+  saskpower: ['SaskPower', 'https://www.saskpower.com/'], mbhydro: ['Manitoba Hydro', 'https://www.hydro.mb.ca/'], hydroone: ['Hydro One', 'https://www.hydroone.com/'],
+  thydro: ['Toronto Hydro', 'https://www.torontohydro.com/'], hottawa: ['Hydro Ottawa', 'https://hydroottawa.com/'], alectra: ['Alectra Utilities', 'https://alectrautilities.com/'],
+  lhydro: ['London Hydro', 'https://www.londonhydro.com/'], hq: ['Hydro-Québec', 'https://www.hydroquebec.com/'], nbpower: ['NB Power', 'https://www.nbpower.com/'],
+  sje: ['Saint John Energy', 'https://www.sjenergy.com/'], nspower: ['Nova Scotia Power', 'https://www.nspower.ca/'], maritime: ['Maritime Electric', 'https://www.maritimeelectric.com/'],
+  nfpower: ['Newfoundland Power', 'https://newfoundlandpower.com/'], atcoyt: ['ATCO Electric Yukon', 'https://www.atcoelectricyukon.com/'], naka: ['Naka Power', 'https://www.nakapower.com/'], qec: ['Qulliq Energy', 'https://www.qec.nu.ca/'],
+  fortis: ['FortisBC', 'https://www.fortisbc.com/'], atco: ['ATCO Gas', 'https://gas.atco.com/'], saskenergy: ['SaskEnergy', 'https://www.saskenergy.com/'], enbridge: ['Enbridge Gas', 'https://www.enbridgegas.com/'],
+  energir: ['Énergir', 'https://energir.com/'], liberty: ['Liberty Utilities', 'https://naturalgasnb.com/'], eastward: ['Eastward Energy', 'https://eastwardenergy.com/'],
+  metrovan: ['Metro Vancouver', 'https://metrovancouver.org/'], vancouver: ['City of Vancouver', 'https://vancouver.ca/'], crd: ['Capital Regional District', 'https://www.crd.ca/'],
+  calgary: ['City of Calgary', 'https://www.calgary.ca/'], regina: ['City of Regina', 'https://www.regina.ca/'], saskatoon: ['City of Saskatoon', 'https://www.saskatoon.ca/'],
+  winnipeg: ['City of Winnipeg', 'https://www.winnipeg.ca/'], toronto: ['City of Toronto', 'https://www.toronto.ca/'], ottawa: ['City of Ottawa', 'https://ottawa.ca/'],
+  hamilton: ['City of Hamilton', 'https://www.hamilton.ca/'], london: ['City of London', 'https://london.ca/'], montreal: ['Ville de Montréal', 'https://montreal.ca/'],
+  quebec: ['Ville de Québec', 'https://www.ville.quebec.qc.ca/'], moncton: ['City of Moncton', 'https://www.moncton.ca/'], saintjohn: ['City of Saint John', 'https://saintjohn.ca/'],
+  hfxwater: ['Halifax Water', 'https://halifaxwater.ca/'], charlottetown: ['City of Charlottetown', 'https://www.charlottetown.ca/'], stjohns: ["City of St. John's", 'https://www.stjohns.ca/'],
+  whitehorse: ['City of Whitehorse', 'https://www.whitehorse.ca/'], yellowknife: ['City of Yellowknife', 'https://www.yellowknife.ca/'], iqaluit: ['City of Iqaluit', 'https://www.iqaluit.ca/'],
+  rogers: ['Rogers', 'https://www.rogers.com/'], bell: ['Bell', 'https://www.bell.ca/'], telus: ['Telus', 'https://www.telus.com/'],
+  rbc: ['RBC', 'https://www.rbcroyalbank.com/'], td: ['TD', 'https://www.td.com/ca/en/personal-banking'], scotia: ['Scotiabank', 'https://www.scotiabank.com/ca/en/personal.html'], bmo: ['BMO', 'https://www.bmo.com/'],
+  cibc: ['CIBC', 'https://www.cibc.com/'], nbc: ['National Bank', 'https://www.nbc.ca/'], desjardins: ['Desjardins', 'https://www.desjardins.com/'], interac: ['Interac', 'https://www.interac.ca/'],
+  canada: ['Canada.ca', 'https://www.canada.ca/'], cccs: ['Cyber Centre', 'https://www.cyber.gc.ca/'], ps: ['Public Safety Canada', 'https://www.publicsafety.gc.ca/'], cafc: ['Anti-Fraud Centre', 'https://antifraudcentre-centreantifraude.ca/'],
+};
+export const NATIONAL = { gov: ['canada', 'cccs', 'ps', 'cafc'], telecom: ['rogers', 'bell', 'telus'], banks: ['rbc', 'td', 'scotia', 'bmo', 'cibc', 'nbc', 'desjardins', 'interac'] };
+// [English name, French name, province, longitude, latitude, electricity, gas, water]
+export const CITIES = [
+  ['Vancouver', 'Vancouver', 'BC', -123.12, 49.28, ['bchydro'], ['fortis'], ['metrovan', 'vancouver']],
+  ['Victoria', 'Victoria', 'BC', -123.37, 48.43, ['bchydro'], ['fortis'], ['crd']],
+  ['Calgary', 'Calgary', 'AB', -114.07, 51.05, ['enmax'], ['atco'], ['calgary']],
+  ['Edmonton', 'Edmonton', 'AB', -113.49, 53.55, ['epcor'], ['atco'], ['epcor']],
+  ['Regina', 'Regina', 'SK', -104.62, 50.45, ['saskpower'], ['saskenergy'], ['regina']],
+  ['Saskatoon', 'Saskatoon', 'SK', -106.67, 52.13, ['saskatoon', 'saskpower'], ['saskenergy'], ['saskatoon']],
+  ['Winnipeg', 'Winnipeg', 'MB', -97.14, 49.9, ['mbhydro'], ['mbhydro'], ['winnipeg']],
+  ['Toronto', 'Toronto', 'ON', -79.38, 43.65, ['thydro'], ['enbridge'], ['toronto']],
+  ['Ottawa', 'Ottawa', 'ON', -75.7, 45.42, ['hottawa', 'hydroone'], ['enbridge'], ['ottawa']],
+  ['Hamilton', 'Hamilton', 'ON', -79.87, 43.26, ['alectra'], ['enbridge'], ['hamilton']],
+  ['London', 'London', 'ON', -81.25, 42.98, ['lhydro'], ['enbridge'], ['london']],
+  ['Montreal', 'Montréal', 'QC', -73.57, 45.5, ['hq'], ['energir'], ['montreal']],
+  ['Quebec City', 'Québec', 'QC', -71.21, 46.81, ['hq'], ['energir'], ['quebec']],
+  ['Moncton', 'Moncton', 'NB', -64.78, 46.09, ['nbpower'], ['liberty'], ['moncton']],
+  ['Saint John', 'Saint-Jean', 'NB', -66.06, 45.27, ['sje'], ['liberty'], ['saintjohn']],
+  ['Halifax', 'Halifax', 'NS', -63.57, 44.65, ['nspower'], ['eastward'], ['hfxwater']],
+  ['Charlottetown', 'Charlottetown', 'PE', -63.13, 46.24, ['maritime'], [], ['charlottetown']],
+  ["St. John's", "St. John's", 'NL', -52.71, 47.56, ['nfpower'], [], ['stjohns']],
+  ['Whitehorse', 'Whitehorse', 'YT', -135.06, 60.72, ['atcoyt'], [], ['whitehorse']],
+  ['Yellowknife', 'Yellowknife', 'NT', -114.37, 62.45, ['naka'], [], ['yellowknife']],
+  ['Iqaluit', 'Iqaluit', 'NU', -68.52, 63.75, ['qec'], [], ['iqaluit']],
+];

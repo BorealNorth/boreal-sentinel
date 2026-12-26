@@ -15,8 +15,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm test
-      - run: npm run update
-        env: { PREVIOUS_URL: 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data.json' }
+      # The repository name is taken from GITHUB_REPOSITORY because scheduled runs
+      # do not always carry repository details in their event.
+      - run: |
+          export SITE_URL="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+          export PREVIOUS_URL="${SITE_URL}data.json"
+          npm run update
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
       - id: deploy

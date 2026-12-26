@@ -68,3 +68,31 @@ test('power counts add up, and a changed format is an error, not zero', () => {
   assert.equal(powerNS('{"summaryFileData":{"total_cust_a":{"val":5225}}}'), 5225);
   assert.throws(() => powerBC('[{"other":1}]')); assert.throws(() => powerQC('{}')); assert.throws(() => powerNS('{"summaryFileData":{"total_cust_a":{}}}'));
 });
+import { federal, publicAlerts, exploited, provincesIn, rss as makeRss } from '../scripts/parse.mjs';
+import { SITES, NATIONAL, CITIES } from '../scripts/places.mjs';
+import { readFileSync } from 'node:fs';
+test('federal news: cyber items kept with department, noise and look-alikes dropped', () => {
+  const now = Date.parse('2026-12-26'), e = t => `<entry><title>${t}</title><author><name>Global Affairs Canada</name></author><updated>2026-12-02T10:00:00-05:00</updated><link href="https://www.canada.ca/en/x.html"/></entry>`;
+  const r = federal('<feed>' + ['Update on the Cyber Security Breach', 'AI Hackathon awards', 'Réexamen relatif à l’expiration', 'Minister to announce cyber measures'].map(e).join('') + '</feed>', now);
+  assert.deepEqual(r.map(i => [i.title, i.by]), [['Update on the Cyber Security Breach', 'Global Affairs Canada']]);
+  assert.throws(() => federal('<html/>'));
+});
+test('public alerts: tests, weather, expired and other-language entries are never shown', () => {
+  const now = Date.parse('2026-12-26T00:00:00Z');
+  const e = (title, terms, ends = '2026-12-27T00:00:00+00:00', by = 'Alberta Emergency') => `<entry><title>${title}</title><updated>2026-12-25T00:00:00Z</updated><author><name>${by}</name></author><summary type="html">Description: x&lt;br&gt;Expires: ${ends}&lt;br&gt;Area: Calgary</summary>${['language=en-CA', 'status=Actual', ...terms].map(t => `<category term="${t}"/>`).join('')}</entry>`;
+  const xml = '<feed xmlns="a">' + e('Water', ['category=Infra', 'severity=Severe']) + e('Water', ['category=Infra']) + e('Wind', ['category=Met']) + e('Old', [], '2026-12-25T00:00:00+00:00') + e('Flood', ['category=Env'], undefined, 'Environment Canada') + e('T', []).replace('Actual', 'Test') + '</feed>';
+  assert.deepEqual(publicAlerts(xml, 'en', now).map(a => [a.title, a.area, a.severe]), [['Water', 'Calgary', true]]);
+  assert.deepEqual(publicAlerts(xml, 'fr', now), []);
+});
+test('exploited flaws, places in headlines, and escaped RSS', () => {
+  const r = exploited(JSON.stringify({ vulnerabilities: [{ cveID: 'CVE-2026-1', dateAdded: '2026-01-01' }, { cveID: 'CVE-2026-2', dateAdded: '2026-12-24', knownRansomwareCampaignUse: 'Known' }, { cveID: '<x>', dateAdded: '2026-12-25' }] }), Date.parse('2026-12-26'));
+  assert.deepEqual([r.week, r.total, r.items[0].cve, r.items[0].ransomware], [1, 2, 'CVE-2026-2', true]);
+  assert.deepEqual(provincesIn('Nova Scotia and Alberta hit after Ottawa’s warning'), ['AB', 'NS']);
+  assert.match(makeRss('A', 'https://x', [{ title: '<b>&', by: 'c', link: 'https://x/?a&b', date: '2026-01-01' }]), /\[c\] &lt;b&gt;&amp;<\/title><link>https:\/\/x\/\?a&amp;b</);
+});
+test('every city points to a real provider and has a place on the map', () => {
+  const map = JSON.parse(readFileSync(new URL('../site/map.json', import.meta.url)));
+  assert.equal(map.cities.length, CITIES.length);
+  for (const c of CITIES) { assert.ok(map.provinces[c[2]]); for (const id of [...c[5], ...c[6], ...c[7]]) assert.ok(SITES[id], `${c[0]}: ${id}`); }
+  for (const id of Object.values(NATIONAL).flat()) assert.ok(SITES[id]);
+});
