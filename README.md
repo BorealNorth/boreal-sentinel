@@ -10,14 +10,14 @@ It then refreshes about every 5 minutes. To avoid keeping a machine idle, add a 
 60 days without repository activity; re-enable it in the Actions tab.
 
 ## How it works
-A scheduled job (about every 5 minutes; each run starts the next, with GitHub's timer as backup) reads official feeds and checks websites, then publishes static files. There is no server, login, database, cookie or tracking.
+A scheduled job (about every 5 minutes; each run starts the next, with GitHub's timer as backup) reads official feeds and checks websites, then publishes static files. There is no server, login, database or cookie. Visits are counted with Cloudflare Web Analytics.
 - `scripts/places.mjs`: services, cities and providers. `scripts/tech.mjs` and `scripts/parse.mjs`: how each feed is read.
 - `site/`: the page. `data.json` and the feeds are generated on each run.
 
 **Up** means a company reports no serious problem, or its website answers. **Down** means a website we can normally reach (90% of earlier checks) failed three checks in a row, or the company reports a critical outage.
 
 ## Security
-- A strict content security policy: the page runs only its own script and loads nothing from other sites.
+- A strict content security policy: the page runs only its own script, plus one exception: Cloudflare Web Analytics, which counts visits without cookies.
 - Outside text is shown as text, never as HTML, and links must be HTTPS.
 - No dependencies. Workflow actions are pinned to exact commits, and the job that reads outside sites cannot publish or change code.
 
