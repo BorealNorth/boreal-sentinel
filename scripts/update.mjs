@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { SITES, SECTORS, CANADIAN_TECH, ABROAD, CITIES, TECH } from './places.mjs';
+import { SITES, SECTORS, CANADIAN_TECH, ABROAD, CITIES, TECH, NETWORKS } from './places.mjs';
 import * as P from './parse.mjs';
 import * as T from './tech.mjs';
 
@@ -102,17 +102,28 @@ const getPower = async () => {
   return { BC, ON, QC, NS };
 };
 
+// Georgia Tech's IODA project measures how much of each network answers.
+const getNetworks = async () => {
+  const until = Math.floor(Date.now() / 1000), from = until - 3 * 86400;
+  const found = Object.fromEntries(await Promise.all(Object.entries(NETWORKS).map(async ([id, list]) => [id, await source(`${SITES[id][0]} network`, 'https://ioda.inetintel.cc.gatech.edu/', 'network', async () =>
+    P.network(await Promise.all(list.map(n => text(`https://api.ioda.inetintel.cc.gatech.edu/v2/signals/raw/asn/${n}?from=${from}&until=${until}&datasource=ping-slash24`)))), true)])));
+  // If most of them drop together, the measuring is more likely at fault, so accuse nobody.
+  const ours = Object.values(found).filter(s => s === 'down' || s === 'problem').length > Object.keys(found).length / 2;
+  return Object.fromEntries(Object.entries(found).map(([id, s]) => [id, !s || ours ? 'unknown' : s]));
+};
+
 const CCCS = { en: 'Canadian Centre for Cyber Security', fr: 'Centre canadien pour la cybersécurité' };
 const both = async (name, url, type, fn) => { const [en, fr] = await Promise.all(['en', 'fr'].map(l => source(`${name} (${l.toUpperCase()})`, url, type, () => fn(l)))); return { en, fr }; };
 const naad = text('https://rss.naad-adna.pelmorex.com/'); naad.catch(() => {});
 
-const [tech, incidents, power, alerts, centre, federal, emergency, exploited] = await Promise.all([
+const [tech, incidents, power, alerts, centre, federal, emergency, exploited, networks] = await Promise.all([
   getTech(), getNews(), getPower(),
   both('Cyber Centre alerts', 'https://www.cyber.gc.ca/en/alerts-advisories', 'official', async l => P.alerts(await text(`https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=${l}`))),
   both('Cyber Centre news', 'https://www.cyber.gc.ca/en/rss-feeds', 'official', async l => P.official(await text(`https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=news_events_guidance&lang=${l}`))),
   both('Government of Canada news', 'https://www.canada.ca/en/news.html', 'official', async l => P.federal(await text(`https://api.io.canada.ca/io-server/gc/news/${l}/v2?sort=publishedDate&orderBy=desc&pick=1000&format=atom`))),
   both('Alert Ready public alerts', 'https://www.alertready.ca/', 'official', async l => P.publicAlerts(await naad, l)),
   source('CISA exploited flaws', 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog', 'official', async () => P.exploited(await text('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'))),
+  getNetworks(),
 ]);
 
 const sites = await checkSites();
@@ -135,6 +146,9 @@ for (const x of tech) {
 for (const [id, [name, url]] of Object.entries(SITES)) {
   const { state } = sites[id], group = groupOf(id);
   services[id] = { name, url, group, from: ABROAD[id] ?? 'CA', state: state === 'ok' ? 'up' : state, lead: state === 'down' ? { bad: KEY.includes(group) } : undefined };
+  // The network matters more than the website: a provider can be out while its website still opens.
+  const net = networks[id], s = services[id];
+  if (net) { s.net = net; s.web = s.state; if (net === 'down' || (net === 'problem' && s.state !== 'down')) { s.state = net; s.lead = { bad: net === 'down', net }; } else if (net === 'up' && s.state === 'unknown') s.state = 'up'; }
 }
 await mkdir(new URL('.', MEMORY), { recursive: true });
 await writeFile(MEMORY, JSON.stringify(sites));

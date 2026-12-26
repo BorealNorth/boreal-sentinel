@@ -231,3 +231,6 @@ export const TECH = [
   { name: 'Salesforce', url: 'https://status.salesforce.com/', group: 'work', kind: 'salesforce' },
   { name: 'PayPal', url: 'https://www.paypal-status.com/', group: 'finance', kind: 'paypal' },
 ];
+
+// The networks (AS numbers) behind each big internet provider.
+export const NETWORKS = { rogers: [812, 6327], bell: [577, 7122, 855], telus: [852], videotron: [5769], cogeco: [7992], eastlink: [11260], sasktel: [803] };

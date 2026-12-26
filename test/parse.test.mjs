@@ -95,3 +95,18 @@ test('every city points to a real provider and has a place on the map', () => {
   assert.equal(map.cities.length, CITIES.length);
   for (const c of CITIES) { assert.ok(map.provinces[c[2]]); for (const id of [...c[5], ...c[6], ...c[7]]) assert.ok(SITES[id], `${c[0]}: ${id}`); }
 });
+
+import { network } from '../scripts/parse.mjs';
+test('internet networks: normal, partly out, down, one bad reading, and missing data', () => {
+  const now = Date.UTC(2026, 11, 26), make = (...last) => { const values = [...Array(400).fill(1000), ...last]; return JSON.stringify({ data: [[{ datasource: 'ping-slash24', step: 600, from: now / 1000 - values.length * 600, values }]] }); };
+  assert.equal(network([make(990, 980)], now), 'up');
+  assert.equal(network([make(990, 20)], now), 'up');
+  assert.equal(network([make(20, 25, null)], now), 'down');
+  assert.equal(network([make(600, 610)], now), 'problem');
+  // A healthy network must not hide a dead one, as in the 2022 Rogers outage.
+  assert.equal(network([make(5, 5), make(1000, 1000)], now), 'down');
+  // A smaller regional network failing is a partial outage.
+  assert.equal(network([make(5, 5), make(1000, 1000), make(1000, 1000), make(1000, 1000)], now), 'problem');
+  assert.throws(() => network([make(1000)], now + 3 * 36e5));
+  assert.throws(() => network(['{"data":[[]]}'], now));
+});

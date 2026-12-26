@@ -74,3 +74,6 @@ footer{color:var(--soft);font-size:15px}footer p{max-width:85ch}#contact{display
 .ec{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-radius:10px;background:var(--tint)}.ec p{color:var(--soft);font-size:15px}.mc{min-height:44px}
 @media(max-width:1000px){#sigs{grid-template-columns:repeat(2,minmax(0,1fr))}.sig:first-child{grid-column:1/-1}}
 @media(max-width:640px){.cy{padding:16px}#days{gap:1px}.soc{padding:14px 8px}.soc h3{padding-left:8px}.day{padding:6px 1px}.ev{grid-template-columns:auto 1fr}.ed{order:2;text-align:right}.en{order:3;grid-column:1/-1}}
+/* internet strip */
+#net{margin-bottom:22px;padding:16px;border-radius:10px;background:var(--tint)}.nh{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}.np{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin:12px 0 10px}#net .sub{margin:0;font-size:15px;max-width:none}
+.nb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px;align-items:center;text-align:left;padding:8px 12px;border:1px solid #3a5178;background:var(--bg);font-weight:400;line-height:1.3}.nb:hover{background:#1b3558}.nb span{grid-column:2;color:var(--soft);font-size:14px}.nb.down{border:2px solid #ff5a4d}.nb.problem{border:2px solid #ffb84a}

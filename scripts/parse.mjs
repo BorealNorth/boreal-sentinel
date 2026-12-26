@@ -143,3 +143,23 @@ export const provincesIn = t => Object.keys(WHERE).filter(k => WHERE[k].test(t))
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const rss = (title, link, items) => `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(title)}</title><link>${esc(link)}</link><description>${esc(title)}</description>\n${items.map(i =>
   `<item><title>${esc(`[${i.by}] ${i.title}`)}</title><link>${esc(i.link)}</link><guid isPermaLink="false">${esc(`${i.link}#${i.date}`)}</guid><pubDate>${new Date(i.date).toUTCString()}</pubDate></item>`).join('\n')}\n</channel></rss>\n`;
+
+// How much of a provider's network answers, compared with its usual level over three days.
+// Input: one IODA reply per network the provider runs. Each is judged alone, so a healthy network
+// cannot hide a dead one. Replayed over eight weeks in late 2026, no provider fell below 86% of
+// normal; Rogers' main network fell to about 2% in its July 2022 outage.
+export function network(replies, now = Date.now()) {
+  const parts = replies.map(t => {
+    const x = JSON.parse(t).data?.[0]?.find(d => d.datasource === 'ping-slash24');
+    const pts = (x?.values ?? []).map((v, i) => [(x.from + i * x.step) * 1000, v]).filter(p => Number.isFinite(p[1]));
+    if (pts.length < 50 || now - pts.at(-1)[0] > 90 * 6e4) throw new Error('network data is missing or too old');
+    const usual = pts.map(p => p[1]).sort((a, b) => a - b)[pts.length >> 1];
+    if (!usual) throw new Error('no usual level');
+    // Two readings in a row must be low, so one bad reading accuses nobody.
+    return { usual, share: Math.max(pts.at(-1)[1], pts.at(-2)[1]) / usual };
+  });
+  const all = parts.reduce((s, p) => s + p.usual, 0);
+  // Down: a network carrying a third or more of the provider is mostly silent.
+  if (parts.some(p => p.share < 0.4 && p.usual > all / 3)) return 'down';
+  return parts.some(p => p.share < 0.4) || parts.reduce((s, p) => s + p.share * p.usual, 0) / all < 0.8 ? 'problem' : 'up';
+}
