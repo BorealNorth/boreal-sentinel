@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../scripts/tech.mjs';
-import { powerON, guarded } from '../scripts/parse.mjs';
+import { powerON } from '../scripts/parse.mjs';
 import { SITES, SECTORS, CANADIAN_TECH, CITIES, TECH } from '../scripts/places.mjs';
 import { readFileSync } from 'node:fs';
 const page = (indicator, incidents) => JSON.stringify({ status: { indicator, description: 'Partial outage' }, incidents });
@@ -15,6 +15,7 @@ test('status pages: serious, minor, being watched, and quiet', () => {
   assert.equal(s('major', [{ name: 'a', impact: 'major', status: 'identified' }]), 'issue');
   assert.equal(s('major', [{ name: 'a', impact: 'major', status: 'monitoring' }]), 'warn');
   assert.equal(s('critical', []), 'issue');
+  assert.deepEqual(['critical', 'major'].map(l => T.statuspage(page(l, []), '').down), [true, false]);
   assert.throws(() => T.statuspage('{}', ''));
   assert.throws(() => T.statuspage('<html>', ''));
 });
@@ -41,9 +42,6 @@ test('Google Workspace titles are unwrapped', () => {
   const r = T.gcp(JSON.stringify([{ begin: '2026-12-25', external_desc: '**Title**\nGmail is slow\n**Description**\nlong', severity: 'high' }]), now);
   assert.equal(r.open[0].title, 'Gmail is slow');
   assert.equal(T.stateOf(r), 'issue');
-});
-test('robot walls are recognised', () => {
-  assert.deepEqual([guarded(200, 'Home'), guarded(403, ''), guarded(200, 'Radware Captcha Page')], [false, true, true]);
 });
 test('Hydro One count', () => {
   assert.equal(powerON('{"summaryFileData":{"totals":[{"total_cust_a":{"val":2913}}]}}'), 2913);

@@ -3,25 +3,36 @@ on:
   push: { branches: [main] }
   schedule: [{ cron: '7,37 * * * *' }]
   workflow_dispatch:
-permissions: { contents: read, pages: write, id-token: write }
+# Nothing is allowed by default; each job asks for only what it needs.
+permissions: {}
 concurrency: { group: pages, cancel-in-progress: false }
 jobs:
-  publish:
+  # Reads outside websites, so it gets no permission to change anything.
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    permissions: { contents: read }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Actions are pinned to exact commits, so a hijacked version tag cannot reach this site.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
       - run: npm test
-      # The repository name is taken from GITHUB_REPOSITORY because scheduled runs
-      # do not always carry repository details in their event.
+      # Private memory between runs: when each website last answered.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: { path: .state, key: 'state-${{ github.run_id }}', restore-keys: state- }
       - run: |
           export SITE_URL="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
-          export PREVIOUS_URL="${SITE_URL}data.json"
           npm run update
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with: { path: site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

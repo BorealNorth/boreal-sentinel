@@ -87,9 +87,6 @@ export function official(xml, now = Date.now()) {
     .sort((a, b) => b.pin - a.pin || b.date.localeCompare(a.date)).slice(0, 4);
 }
 
-// Some sites show robots a "prove you are human" page. They reply, but we cannot see past it.
-export const guarded = (status, title) => [401, 403, 429].includes(status) || /just a moment|attention required|access denied|security check|captcha|checkpoint|défi de sécurité/i.test(title);
-
 // A website is "down" only if it answered within the last day and has now failed two
 // checks in a row. One that never answers us probably just blocks robots.
 export function siteState(answered, before, now = Date.now()) {

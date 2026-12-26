@@ -9,17 +9,17 @@ Independent watch on Canada's critical services: reported cyber incidents, power
 It then refreshes about every 30 minutes. GitHub can pause scheduled jobs after
 60 days without repository activity; re-enable it in the Actions tab.
 
-## What the page shows
-- **Map:** electricity, gas and water providers for 55 cities (`scripts/places.mjs`), and whether each provider's website answers.
-- **Cloud and technology:** 33 providers read from their own status feeds (`scripts/tech.mjs`), plus Canadian technology companies whose website we check.
-- **What Canada depends on:** the 10 official critical infrastructure sectors and whether each service's website answers.
-- **Government messages:** Cyber Centre news and guidance, plus cyber items from every department in the Canada.ca news feed.
-- **Emergency alerts:** active, non-weather alerts from Alert Ready.
-- **Reported incidents:** Global News headlines matched by keyword.
-- **Power:** live counts for BC Hydro, Hydro One, Hydro-Québec and Nova Scotia Power.
-- **For experts:** Cyber Centre advisories, CISA's exploited flaws, `data.json`, `feed-en.xml`, `feed-fr.xml` and `feed-tech.xml` (provider incidents).
+## How it works
+A scheduled job reads official feeds and checks websites, then publishes static files. There is no server, login, database, cookie or tracking.
+- `scripts/places.mjs`: services, cities and providers. `scripts/tech.mjs` and `scripts/parse.mjs`: how each feed is read.
+- `site/`: the page. `data.json` and the feeds are generated on each run.
 
-The rules and limits are published on the page itself, under "Sources, rules and limits". Each run also publishes which sources worked.
+**Up** means a company reports no serious problem, or its website answers. **Down** means a website that worked in the last day failed two checks in a row, or the company reports a critical outage.
+
+## Security
+- A strict content security policy: the page runs only its own script and loads nothing from other sites.
+- Outside text is shown as text, never as HTML, and links must be HTTPS.
+- No dependencies. Workflow actions are pinned to exact commits, and the job that reads outside sites cannot publish or change code.
 
 ## Before commercial use
 Hydro-Québec's open data licence is non-commercial (CC BY-NC 4.0). Check Global News' and Alert Ready's terms too.
@@ -28,7 +28,7 @@ Some power files sit behind the utilities' public maps and can change without no
 ## Change it
 - Add a city or provider: edit `scripts/places.mjs`, then run `node scripts/build-map.mjs <file>` with Natural Earth's `ne_50m_admin_1_states_provinces_lakes.geojson` (public domain).
 - Add a technology provider: add a line to `TECH` in `scripts/places.mjs`. Any Atlassian Statuspage or incident.io page works as is.
-- Check website addresses: every run logs where each one led and its page title (Actions tab, "site |" lines).
+- Check website addresses: run `CHECK=1 npm run update` to log where each one leads.
 - Change what counts as an incident: `scripts/parse.mjs`.
 
 ## Run locally

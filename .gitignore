@@ -1,3 +1,4 @@
 site/data.json
 site/feed-*.xml
 site/feed-tech.xml
+.state/

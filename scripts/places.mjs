@@ -152,6 +152,8 @@ export const SECTORS = {
   safety: ['ps', 'cccs', 'cafc', 'rcmp', 'opp', 'sq'],
   manufacturing: [],
 };
+// Where a company is based, when it is not Canada (websites) or the United States (technology).
+export const ABROAD = { costco: 'US' };
 export const CANADIAN_TECH = ['opentext', 'cgi', 'blackberry', 'dayforce', 'kinaxis', 'd2l', 'nuvei', 'genetec', 'descartes', 'pcc', 'esentire', 'geotab', 'coveo', 'jobber', 'thinkon', 'estruxture'];
 // [English name, French name, province, longitude, latitude, electricity, gas, water]
 export const CITIES = [
@@ -215,17 +217,17 @@ export const CITIES = [
 // Technology with a public status feed. `kind` says how to read it (scripts/tech.mjs),
 // `ca` marks Canadian companies, `core` ones can raise the page to "Major problem".
 export const TECH = [
-  { name: 'Microsoft Azure', url: 'https://azure.status.microsoft/', group: 'cloud', kind: 'azure', core: true },
-  { name: 'Microsoft 365', url: 'https://status.cloud.microsoft/', group: 'cloud', kind: 'm365', core: true },
-  { name: 'Amazon (AWS)', url: 'https://health.aws.amazon.com/health/status', group: 'cloud', kind: 'aws', core: true },
-  { name: 'Google Cloud', url: 'https://status.cloud.google.com/', group: 'cloud', kind: 'gcp', core: true },
+  { name: 'Microsoft Azure', dc: 'Toronto, Québec', url: 'https://azure.status.microsoft/', group: 'cloud', kind: 'azure', core: true },
+  { name: 'Microsoft 365', dc: 'Toronto, Québec', url: 'https://status.cloud.microsoft/', group: 'cloud', kind: 'm365', core: true },
+  { name: 'Amazon (AWS)', dc: 'Montréal, Calgary', url: 'https://health.aws.amazon.com/health/status', group: 'cloud', kind: 'aws', core: true },
+  { name: 'Google Cloud', dc: 'Montréal, Toronto', url: 'https://status.cloud.google.com/', group: 'cloud', kind: 'gcp', core: true },
   { name: 'Google Workspace', url: 'https://www.google.com/appsstatus/dashboard/', group: 'cloud', kind: 'gcp', core: true },
   ...[['Cloudflare', 'www.cloudflarestatus.com', 'cloud', { core: true }], ['Akamai', 'www.akamaistatus.com', 'cloud', { core: true }], ['DigitalOcean', 'status.digitalocean.com', 'cloud'],
-    ['GitHub', 'www.githubstatus.com', 'work'], ['Atlassian (Jira)', 'status.atlassian.com', 'work'], ['Zoom', 'www.zoomstatus.com', 'work'], ['Dropbox', 'status.dropbox.com', 'work'], ['Box', 'status.box.com', 'work'], ['Twilio', 'status.twilio.com', 'work'], ['Duo (login security)', 'status.duo.com', 'work'], ['OpenAI (ChatGPT)', 'status.openai.com', 'work'], ['Claude', 'status.claude.com', 'work'],
-    ['Moneris', 'status.moneris.com', 'pay', { ca: true, core: true }], ['Stripe', 'www.stripestatus.com', 'pay'], ['Square', 'www.issquareup.com', 'pay'],
+    ['GitHub', 'www.githubstatus.com', 'work'], ['Atlassian (Jira)', 'status.atlassian.com', 'work', { from: 'AU' }], ['Zoom', 'www.zoomstatus.com', 'work'], ['Dropbox', 'status.dropbox.com', 'work'], ['Box', 'status.box.com', 'work'], ['Twilio', 'status.twilio.com', 'work'], ['Duo (login security)', 'status.duo.com', 'work'], ['OpenAI (ChatGPT)', 'status.openai.com', 'work'], ['Claude', 'status.claude.com', 'work'],
+    ['Moneris', 'status.moneris.com', 'finance', { ca: true, core: true }], ['Stripe', 'www.stripestatus.com', 'finance'], ['Square', 'www.issquareup.com', 'finance'],
     ['Shopify', 'www.shopifystatus.com', 'canada', { ca: true, core: true }], ['Lightspeed', 'status.lightspeedhq.com', 'canada', { ca: true }], ['Wealthsimple', 'status.wealthsimple.com', 'canada', { ca: true }], ['1Password', 'status.1password.com', 'canada', { ca: true }], ['Cohere (AI)', 'status.cohere.com', 'canada', { ca: true }], ['Clio (legal)', 'status.clio.com', 'canada', { ca: true }], ['FreshBooks', 'status.freshbooks.com', 'canada', { ca: true }], ['Wave (accounting)', 'status.waveapps.com', 'canada', { ca: true }], ['Hootsuite', 'status.hootsuite.com', 'canada', { ca: true }], ['Thinkific', 'status.thinkific.com', 'canada', { ca: true }],
   ].map(([name, host, group, more]) => ({ name, url: `https://${host}/`, group, kind: 'statuspage', ...more })),
   { name: 'Slack', url: 'https://slack-status.com/', group: 'work', kind: 'slack' },
   { name: 'Salesforce', url: 'https://status.salesforce.com/', group: 'work', kind: 'salesforce' },
-  { name: 'PayPal', url: 'https://www.paypal-status.com/', group: 'pay', kind: 'paypal' },
+  { name: 'PayPal', url: 'https://www.paypal-status.com/', group: 'finance', kind: 'paypal' },
 ];

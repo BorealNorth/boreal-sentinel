@@ -1,5 +1,5 @@
-import { writeFile } from 'node:fs/promises';
-import { SITES, SECTORS, CANADIAN_TECH, CITIES, TECH } from './places.mjs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { SITES, SECTORS, CANADIAN_TECH, ABROAD, CITIES, TECH } from './places.mjs';
 import * as P from './parse.mjs';
 import * as T from './tech.mjs';
 
@@ -12,10 +12,16 @@ const get = async url => {
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r;
 };
-const text = async url => (await get(url)).text();
+// Never read more than we need, so an odd or hostile reply cannot fill the memory.
+const read = async (r, max, cut) => {
+  const parts = []; let size = 0;
+  for await (const p of r.body ?? []) { parts.push(p); if ((size += p.length) > max) { if (cut) break; throw new Error('reply too large'); } }
+  return Buffer.concat(parts);
+};
+const text = async url => new TextDecoder().decode(await read(await get(url), 3e7));
 const warn = (what, e) => console.log(`::warning::${what}: ${e.cause?.code ?? e.message}`);
 
-// Every source is recorded with its result, and the page publishes that list.
+// Which sources worked. Only used for this run's log and the "some checks failed" notice.
 const sources = [];
 const source = async (name, url, type, fn, minor) => {
   const row = { name, url, type, ok: true, minor };
@@ -23,14 +29,15 @@ const source = async (name, url, type, fn, minor) => {
   try { return await fn(); } catch (e) { row.ok = false; warn(name, e); return null; }
 };
 
-// The last published copy tells us which websites were answering before.
-let previous = null;
-if (process.env.PREVIOUS_URL) try { previous = await (await get(process.env.PREVIOUS_URL)).json(); } catch (e) { warn('previous copy', e); }
+// Private memory between runs: when each website last answered. It is never published.
+const MEMORY = new URL('../.state/sites.json', import.meta.url);
+let previous = {};
+try { previous = JSON.parse(await readFile(MEMORY, 'utf8')); } catch { /* first run */ }
 
 // Technology providers with a public status feed.
 const readTech = {
   azure: async () => T.azure(await text('https://azure.status.microsoft/en-us/status/feed/')),
-  aws: async () => T.aws(await (await get('https://health.aws.amazon.com/public/currentevents')).arrayBuffer()),
+  aws: async () => T.aws(await read(await get('https://health.aws.amazon.com/public/currentevents'), 3e7)),
   gcp: async url => T.gcp(await text(`${url}incidents.json`)),
   m365: async url => T.m365(...await Promise.all(['m365Consumer', 'mac'].map(x => text(`${url}api/posts/${x}`)))),
   statuspage: async url => T.statuspage(...await Promise.all([text(`${url}api/v2/summary.json`), text(`${url}api/v2/incidents.json`).catch(() => '')])),
@@ -38,32 +45,32 @@ const readTech = {
   salesforce: async () => T.salesforce(await text('https://api.status.salesforce.com/v1/incidents/active')),
   paypal: async url => T.paypal(await text(`${url}api/v1/components`)),
 };
-const getTech = () => Promise.all(TECH.map(async ({ name, url, group, kind, ca, core }) => {
+const getTech = () => Promise.all(TECH.map(async ({ name, url, group, kind, ca, core, from, dc }) => {
   const found = await source(name, url, 'tech', () => readTech[kind](url), !core);
-  return { name, url, group, ca, core, state: T.stateOf(found), ...(found ?? { open: [], recent: [], elsewhere: 0 }) };
+  return { name, url, group, core, dc, from: from ?? (ca ? 'CA' : 'US'), state: T.stateOf(found), ...(found ?? { open: [], recent: [] }) };
 }));
 
 // Any reply below 500 counts as answering. Two tries, five seconds apart.
 const answers = async (name, url) => {
   const once = async () => {
     const r = await fetch(url, { signal: AbortSignal.timeout(15000), headers });
-    const title = (await r.text()).match(/<title[^>]*>([^<]{0,90})/i)?.[1] ?? '';
+    const title = (await read(r, 2e5, true)).toString().match(/<title[^>]*>([^<]{0,90})/i)?.[1] ?? '';
     if (r.status >= 500) throw new Error(`HTTP ${r.status}`);
-    console.log(`site | ${name} | ${r.status} | ${new URL(r.url).host} | ${title.replace(/\s+/g, ' ').trim()}`);
-    return { guard: P.guarded(r.status, title) };
+    if (process.env.CHECK) console.log(`site | ${name} | ${r.status} | ${new URL(r.url).host} | ${title.replace(/\s+/g, ' ').trim()}`);
+    return true;
   };
   try { return await once().catch(async () => { await pause(5000); return once(); }); } catch (e) { warn(name, e); return false; }
 };
 const checkSites = async () => {
-  const ids = Object.keys(SITES), old = Object.values(previous?.sites ?? {}).flat();
+  const ids = Object.keys(SITES);
   // Twenty at a time: opening them all together makes connections fail on our side.
   const up = [], queue = ids.map((id, i) => [id, i]);
   await Promise.all(Array.from({ length: 20 }, async () => { for (let q; (q = queue.shift());) up[q[1]] = await answers(...SITES[q[0]]); }));
   // If half of them fail together, the fault is ours, so accuse nobody.
   const ours = up.filter(x => !x).length > ids.length / 2;
   return Object.fromEntries(ids.map((id, i) => {
-    const [name, url] = SITES[id], before = old.find(o => o.name === name);
-    return [id, { name, url, ...(ours && !up[i] ? { state: 'unknown', lastOk: before?.lastOk ?? null, fails: 0 } : P.siteState(!!up[i], before)), ...(up[i]?.guard ? { guard: true } : {}) }];
+    const before = previous[id];
+    return [id, ours && !up[i] ? { state: 'unknown', lastOk: before?.lastOk ?? null, fails: 0 } : P.siteState(up[i], before)];
   }));
 };
 
@@ -116,7 +123,22 @@ const official = Object.fromEntries(['en', 'fr'].map(l => [l, !centre[l] && !fed
 
 const out = f => new URL(`../site/${f}`, import.meta.url), updated = new Date().toISOString();
 const cities = CITIES.map(([en, fr, prov, , , power, gas, water]) => ({ en, fr, prov, power, gas, water }));
-await writeFile(out('data.json'), JSON.stringify({ updated, sources: sources.sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name)), tech, sites, sectors: SECTORS, canadianTech: CANADIAN_TECH, cities, incidents, power, alerts, official, emergency, exploited }, null, 1));
+
+// One flat list for the status board. A few services can raise the headline by themselves.
+const KEY = ['energy', 'finance', 'government', 'ict'], groupOf = id => Object.keys(SECTORS).find(g => SECTORS[g].includes(id)) ?? (CANADIAN_TECH.includes(id) ? 'canada' : 'city');
+const services = {};
+for (const x of tech) {
+  const lead = x.core && (x.open.find(i => i.major) ?? x.open.find(i => i.serious));
+  services[x.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')] = { name: x.name, url: x.url, group: x.group, from: x.from, dc: x.dc,
+    state: x.down ? 'down' : { ok: 'up', warn: 'up', issue: 'problem', unknown: 'unknown' }[x.state], notes: x.open.slice(0, 3).map(i => i.title), fixed: x.recent.length || undefined, lead: lead ? { bad: lead.major, text: lead.title } : undefined };
+}
+for (const [id, [name, url]] of Object.entries(SITES)) {
+  const { state } = sites[id], group = groupOf(id);
+  services[id] = { name, url, group, from: ABROAD[id] ?? 'CA', state: state === 'ok' ? 'up' : state, lead: state === 'down' ? { bad: KEY.includes(group) } : undefined };
+}
+await mkdir(new URL('.', MEMORY), { recursive: true });
+await writeFile(MEMORY, JSON.stringify(sites));
+await writeFile(out('data.json'), JSON.stringify({ updated, partial: sources.some(s => !s.ok && !s.minor), services, cities, incidents, power, alerts, official, emergency, exploited }));
 for (const l of ['en', 'fr']) {
   const items = [...(official[l] ?? []), ...(alerts[l] ?? []).map(i => ({ ...i, by: CCCS[l] })), ...(incidents ?? [])].sort((a, b) => b.date.localeCompare(a.date));
   await writeFile(out(`feed-${l}.xml`), P.rss(l === 'en' ? 'Boreal Sentinel' : 'Sentinelle boréale', process.env.SITE_URL ?? 'https://borealnorth.github.io/boreal-sentinel/', items));

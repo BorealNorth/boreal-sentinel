@@ -1,0 +1,172 @@
+'use strict';
+const T={en:{name:'Boreal Sentinel',tag:'Independent watch on Canada’s critical services',other:'Français',
+ lv:{bad:'! Major problem',warn:'Worth watching',ok:'✓ Normal',unknown:'? Some checks failed'},
+ good:'No major problems found',things:n=>n>1?n+' things to know right now':'1 thing to know right now',unsure:'We could not check everything',
+ stale:'This page has not refreshed recently, so old results are hidden.',fail:'Status could not be loaded. Please try again later.',checked:'Last checked ',
+ k:['services up','customers without power (BC, Ontario, Quebec, Nova Scotia)','federal cyber messages, last 45 days','reported incidents, last 14 days'],
+ nav:[['board','Status board'],['m','Map'],['gov','Government messages'],['inc','Incidents'],['act','What to do'],['exp','For cyber experts']],
+ boardH:'Status board',boardP:'Every light is a service. Open a group, or search for a name.',find:'Search: bank, airline, city, app…',where:'Based in',loc:{'':'Everywhere',CA:'Canada',US:'USA',X:'Other'},from:{CA:'Canada',US:'USA',AU:'Australia'},
+ g:{cloud:'Cloud',work:'Work tools and AI',canada:'Canadian tech',finance:'Banks and payments',ict:'Phone and internet',energy:'Energy',government:'Government',transport:'Travel and shipping',food:'Food',health:'Health',safety:'Public safety',city:'City power, gas, water'},
+ s:{up:'Up',problem:'Problem',down:'Down',unknown:'Not checked'},upOf:(a,b)=>a+' of '+b+' up',attn:'Needs attention',calm:'Nothing is down right now.',none:'No service matches.',minor:'minor issue',close:'Close',official:'Open official page',dc:'Data centres in Canada: ',reported:'Reported by the company:',noRep:'The company reports no problem.',site:'Its website answers.',siteDown:'Its website stopped answering our checks.',siteUnk:'We could not reach it on the last check. That does not mean it is down.',fixed:n=>n+(n>1?' problems':' problem')+' fixed in the last 7 days',
+ more:'Show more',less:'Show less',mapH:'Power, gas and water by city',mapP:'Pick a province, then a city.',allCan:'All of Canada',key:['Normal','Worth watching','Major problem','Not checked'],power:'Electricity',gas:'Natural gas',water:'Water',noGas:'No gas utility listed',allP:'Canada at a glance',pickP:'Choose a place on the map or in the list.',
+ out:n=>n+' customers without power',only:' (Hydro One only)',zoom:'Zoom to the south',zoomOut:'Whole province',noCount:'No live power count here.',outMap:'Outage map',advis:'Official water advisories',askW:'For boil water notices, check your city.',inNews:'In the news',fn:'First Nations water advisories',
+ govH:'Government messages',govP:'Every recent federal announcement we find about cyber security, from all departments, plus the Cyber Centre’s guidance.',pin:'Start here',
+ emH:'Emergency alerts to the public',emNone:'✓ No active non-weather alerts found.',emP:'From Alert Ready, the system that sends alerts to phones, TV and radio. Weather alerts are left out.',until:'Area: ',
+ incH:'Reported incidents',incP:'News headlines about hacks and outages at critical services, picked automatically. A headline is a report, not a confirmed status.',noInc:'Nothing recent found.',cant:'This source could not be loaded.',kinds:{cyber:'Cyber',power:'Power',gas:'Gas',water:'Water',telecom:'Telecom'},
+ actH:'What to do',acts:[['Get ready before a disruption','Keep water, food, a flashlight, a charged battery pack, some cash and key phone numbers on paper.',['Government checklist','https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009'],['Get Prepared','https://www.getprepared.gc.ca/']],['Hit by a scam or fraud','Stop replying, call your bank using the number on your card, then report it.',['Report to the Anti-Fraud Centre','https://antifraudcentre-centreantifraude.ca/report-signalez-eng.htm']],['Your organization was hacked','Contact your IT team, keep the evidence, and report it to the Cyber Centre and police.',['Report a cyber incident','https://www.cyber.gc.ca/en/incident-management']],['Protect yourself today','Turn on automatic updates and two-step login, and back up what you can’t lose.',['Get Cyber Safe','https://www.getcybersafe.gc.ca/en']],['Smell gas?','Leave right away. Call 911 or your gas company from outside.'],['Got a scam text?','Forward it to 7726 (SPAM), then delete it.']],
+ expH:'For cyber experts',expP:'Advisories, exploited flaws, feeds and tools.',alertH:'Cyber Centre alerts and advisories',major:'Serious alert.',majorDo:'Read it and share it with your IT person.',home:'For everyone.',homeDo:'If you use this product, install the latest update.',it:'For IT teams.',itDo:'At home, you likely have nothing to do.',copy:'Copy as a post',copied:'Copied',src:'Source: ',
+ kevH:'Flaws attackers are using now',kevP:'Newest entries in CISA’s Known Exploited Vulnerabilities list (United States).',kevC:['CVE','Product','Added','Ransomware'],yes:'Known',no:'Not known',
+ resH:'Data and resources',res:[['Our feed (RSS)','feed-en.xml','Messages, alerts and incidents in one feed'],['Technology feed (RSS)','feed-tech.xml','Provider incidents. Add it to Teams, Slack or Outlook to get notified'],['National Cyber Threat Assessment 2027–2028','https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028','Cyber Centre'],['Threat notification service','https://www.cyber.gc.ca/en/tools-services/national-cyber-threat-notification-system','Cyber Centre, for organizations'],['Baseline controls for small organizations','https://www.cyber.gc.ca/en/guidance/baseline-cyber-security-controls-small-and-medium-organizations','Cyber Centre'],['Cyber Centre tools and services','https://www.cyber.gc.ca/en/tools-services','Includes Assemblyline malware analysis'],['National Vulnerability Database','https://nvd.nist.gov/','NIST'],['Exploit prediction scores (EPSS)','https://www.first.org/epss/','FIRST'],['ATT&CK','https://attack.mitre.org/','MITRE attacker techniques']],
+ foot:'Independent project, not connected to any government or company shown. “Up” means a company reports no serious problem or its website answers. Checks are automatic and can be wrong or late, so confirm on the official page. In an emergency, call 911. Headlines: Global News. Quebec outages: Hydro-Québec (CC BY-NC 4.0). Map: Natural Earth.'},
+fr:{name:'Sentinelle boréale',tag:'Veille indépendante des services essentiels du Canada',other:'English',
+ lv:{bad:'! Problème majeur',warn:'À surveiller',ok:'✓ Normal',unknown:'? Vérifications incomplètes'},
+ good:'Aucun problème majeur trouvé',things:n=>n>1?n+' choses à savoir maintenant':'1 chose à savoir maintenant',unsure:'Nous n’avons pas pu tout vérifier',
+ stale:'Cette page n’a pas été actualisée récemment : les anciens résultats sont masqués.',fail:'Impossible de charger l’état. Réessayez plus tard.',checked:'Dernière vérification : ',
+ k:['services en marche','clients sans électricité (C.-B., Ontario, Québec, Nouvelle-Écosse)','messages fédéraux sur la cybersécurité, 45 derniers jours','incidents signalés, 14 derniers jours'],
+ nav:[['board','Tableau d’état'],['m','Carte'],['gov','Messages du gouvernement'],['inc','Incidents'],['act','Quoi faire'],['exp','Pour les experts']],
+ boardH:'Tableau d’état',boardP:'Chaque voyant est un service. Ouvrez un groupe ou cherchez un nom.',find:'Chercher : banque, ville, appli…',where:'Siège',loc:{'':'Partout',CA:'Canada',US:'États-Unis',X:'Autre'},from:{CA:'Canada',US:'États-Unis',AU:'Australie'},
+ g:{cloud:'Infonuagique',work:'Outils de travail et IA',canada:'Techno canadienne',finance:'Banques et paiements',ict:'Téléphone et Internet',energy:'Énergie',government:'Gouvernement',transport:'Voyage et livraison',food:'Alimentation',health:'Santé',safety:'Sécurité publique',city:'Électricité, gaz, eau en ville'},
+ s:{up:'En marche',problem:'Problème',down:'En panne',unknown:'Non vérifié'},upOf:(a,b)=>a+' sur '+b+' en marche',attn:'À surveiller',calm:'Rien n’est en panne en ce moment.',none:'Aucun service trouvé.',minor:'problème mineur',close:'Fermer',official:'Ouvrir la page officielle',dc:'Centres de données au Canada : ',reported:'Signalé par l’entreprise :',noRep:'L’entreprise ne signale aucun problème.',site:'Son site Web répond.',siteDown:'Son site Web ne répond plus à nos vérifications.',siteUnk:'Nous n’avons pas pu le joindre à la dernière vérification. Cela ne veut pas dire qu’il est en panne.',fixed:n=>n+(n>1?' problèmes réglés':' problème réglé')+' dans les 7 derniers jours',
+ more:'Voir plus',less:'Voir moins',mapH:'Électricité, gaz et eau par ville',mapP:'Choisissez une province, puis une ville.',allCan:'Tout le Canada',key:['Normal','À surveiller','Problème majeur','Non vérifié'],power:'Électricité',gas:'Gaz naturel',water:'Eau',noGas:'Aucun distributeur de gaz répertorié',allP:'Le Canada en bref',pickP:'Choisissez un endroit sur la carte ou dans la liste.',
+ out:n=>n+' clients sans électricité',only:' (Hydro One seulement)',zoom:'Agrandir le sud',zoomOut:'Toute la province',noCount:'Aucun décompte en direct ici.',outMap:'Carte des pannes',advis:'Avis officiels sur l’eau',askW:'Pour les avis d’ébullition, consultez votre ville.',inNews:'Dans les nouvelles',fn:'Avis dans les Premières Nations',
+ govH:'Messages du gouvernement',govP:'Toutes les annonces fédérales récentes que nous trouvons sur la cybersécurité, tous ministères confondus, et les conseils du Centre pour la cybersécurité.',pin:'À lire d’abord',
+ emH:'Alertes d’urgence au public',emNone:'✓ Aucune alerte active trouvée (hors météo).',emP:'Selon En Alerte, le système qui envoie les alertes aux téléphones, à la télé et à la radio. Les alertes météo sont exclues.',until:'Secteur : ',
+ incH:'Incidents signalés',incP:'Manchettes sur les piratages et les pannes touchant des services essentiels, choisies automatiquement (en anglais). Une manchette n’est pas une confirmation.',noInc:'Rien de récent.',cant:'Impossible de charger cette source.',kinds:{cyber:'Cyber',power:'Électricité',gas:'Gaz',water:'Eau',telecom:'Télécom'},
+ actH:'Quoi faire',acts:[['Se préparer à une perturbation','Gardez de l’eau, de la nourriture, une lampe de poche, une batterie chargée, un peu d’argent comptant et vos numéros importants sur papier.',['Liste du gouvernement','https://www.cyber.gc.ca/fr/orientation/preparation-perturbation-numerique-itsap10009'],['Préparez-vous','https://www.preparez-vous.gc.ca/']],['Victime d’une fraude','Cessez de répondre, appelez votre banque au numéro figurant sur votre carte, puis signalez la fraude.',['Signaler au Centre antifraude','https://antifraudcentre-centreantifraude.ca/report-signalez-fra.htm']],['Votre organisation a été piratée','Avisez votre équipe TI, conservez les preuves, puis signalez l’incident au Centre pour la cybersécurité et à la police.',['Signaler un incident (en anglais)','https://www.cyber.gc.ca/en/incident-management']],['Vous protéger dès aujourd’hui','Activez les mises à jour automatiques et la connexion en deux étapes, et sauvegardez l’essentiel.',['Pensez cybersécurité','https://www.pensezcybersecurite.gc.ca/fr']],['Odeur de gaz?','Sortez immédiatement. Appelez le 911 ou votre distributeur de l’extérieur.'],['Texto frauduleux?','Transférez-le au 7726, puis supprimez-le.']],
+ expH:'Pour les experts en cybersécurité',expP:'Avis, failles exploitées, fils et outils.',alertH:'Alertes et avis du Centre pour la cybersécurité',major:'Alerte grave.',majorDo:'Lisez-la et transmettez-la à votre équipe TI.',home:'Pour tout le monde.',homeDo:'Si vous utilisez ce produit, installez la dernière mise à jour.',it:'Pour les équipes TI.',itDo:'À la maison, vous n’avez probablement rien à faire.',copy:'Copier pour publier',copied:'Copié',src:'Source : ',
+ kevH:'Failles exploitées en ce moment',kevP:'Ajouts récents à la liste des vulnérabilités exploitées de la CISA (États-Unis, en anglais).',kevC:['CVE','Produit','Ajout','Rançongiciel'],yes:'Connu',no:'Non connu',
+ resH:'Données et ressources',res:[['Notre fil (RSS)','feed-fr.xml','Messages, alertes et incidents réunis'],['Fil technologique (RSS)','feed-tech.xml','Incidents des fournisseurs, en anglais. Ajoutez-le à Teams, Slack ou Outlook pour être avisé'],['Évaluation des cybermenaces nationales 2027-2028 (en anglais)','https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028','Centre pour la cybersécurité'],['Outils et services','https://www.cyber.gc.ca/fr/outils-services','Centre pour la cybersécurité'],['Orientation','https://www.cyber.gc.ca/fr/orientation','Centre pour la cybersécurité'],['National Vulnerability Database','https://nvd.nist.gov/','NIST (en anglais)'],['EPSS','https://www.first.org/epss/','Probabilité d’exploitation, FIRST (en anglais)'],['ATT&CK','https://attack.mitre.org/','Techniques d’attaque, MITRE (en anglais)']],
+ foot:'Projet indépendant, sans lien avec les gouvernements ou entreprises affichés. « En marche » : l’entreprise ne signale aucun problème grave ou son site répond. Les vérifications sont automatiques et peuvent être erronées ou tardives : confirmez sur la page officielle. En cas d’urgence, appelez le 911. Manchettes : Global News. Pannes au Québec : Hydro-Québec (CC BY-NC 4.0). Carte : Natural Earth.'}};
+const PV={BC:['British Columbia','Colombie-Britannique'],AB:['Alberta','Alberta'],SK:['Saskatchewan','Saskatchewan'],MB:['Manitoba','Manitoba'],ON:['Ontario','Ontario'],QC:['Quebec','Québec'],NB:['New Brunswick','Nouveau-Brunswick'],NS:['Nova Scotia','Nouvelle-Écosse'],PE:['Prince Edward Island','Île-du-Prince-Édouard'],NL:['Newfoundland and Labrador','Terre-Neuve-et-Labrador'],YT:['Yukon','Yukon'],NT:['Northwest Territories','Territoires du Nord-Ouest'],NU:['Nunavut','Nunavut']};
+const MAJOR={BC:10000,ON:10000,QC:10000,NS:5000},OUT={BC:'https://www.bchydro.com/outages',AB:'https://www.alberta.ca/power-outages',SK:'https://www.saskpower.com/outages',MB:'https://www.hydro.mb.ca/outages/outage-map/',ON:'https://stormcentre.hydroone.com/',QC:'https://pannes.hydroquebec.com/',NB:'https://www.nbpower.com/en/outages',NS:'https://outagemap.nspower.ca/',PE:'https://www.maritimeelectric.com/outages/outage-map/outage-map/',NL:'https://newfoundlandpower.com/Outages/Outage-Map'};
+const WATER={MB:'https://www.gov.mb.ca/water/drinking-water/advisory/map.html',NS:'https://novascotia.ca/nse/water/boiladvisory.asp',NL:'https://www.gov.nl.ca/ecc/waterres/drinkingwater/advisories/',NT:'https://www.hss.gov.nt.ca/en/services/boil-water-advisories'},FN='https://www.sac-isc.gc.ca/eng/1562856509704/1562856530304';
+// Crowded areas that get their own closer view.
+const SOUTH={BC:['Vancouver','Surrey','Victoria','Nanaimo','Kelowna','Kamloops'],ON:['Windsor','London','Kitchener','Guelph','Hamilton','Brampton','Mississauga','Toronto','Oshawa','Barrie'],QC:['Montréal','Montreal','Laval','Longueuil','Trois-Rivières','Sherbrooke','Québec','Quebec City','Gatineau']};
+const $=id=>document.getElementById(id);
+// All feed text goes in through textContent, never as HTML.
+const el=(t,c,...k)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...k);return e};
+// Links may only go to secure pages or to this site.
+const link=(t,u)=>{const a=el('a','',t);if(/^(https:\/\/|#|feed-[a-z]+\.xml$)/.test(u))a.href=u;a.rel='noopener noreferrer';return a};
+const btn=(c,f,...k)=>{const b=el('button',c,...k);b.type='button';b.onclick=f;return b};
+const svg=(t,a,...k)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const n in a)e.setAttribute(n,a[n]);e.append(...k);return e};
+let store={};try{store=localStorage;store.getItem('x')}catch{store={}}
+let lang=['en','fr'].includes(store.lang)?store.lang:navigator.language?.startsWith('fr')?'fr':'en',data=null,geo=null,failed=false,south=false,prov=Object.hasOwn(PV,store.prov||'')?store.prov:'',open='',from='',query='',full={};
+const F=()=>lang=='fr'?1:0,pn=k=>PV[k][F()],loc=()=>lang+'-CA',num=n=>n.toLocaleString(loc()),day=d=>new Date(d.length==10?d+'T12:00':d).toLocaleDateString(loc(),{dateStyle:'medium'});
+// Some Canadian companies write "English // Français" in one title.
+const own=x=>x.split(' // ')[F()]||x;
+const stale=()=>Date.now()-new Date(data.updated)>3*36e5,since=(d,h)=>Date.now()-new Date(d)<h*36e5;
+const sv=i=>data.services[i],st=i=>stale()?'unknown':sv(i).state,nm=i=>{const g=/^g([A-Z]{2})$/.exec(i);return g&&lang=='fr'?'Gouvernement – '+pn(g[1]):sv(i).name};
+const pw=k=>stale()?null:data.power[k],news=k=>(data.incidents||[]).filter(i=>i.where?.includes(k)&&since(i.date,i.kind=='cyber'?336:24));
+const ids=k=>[...new Set(data.cities.filter(c=>c.prov==k).flatMap(c=>[...c.power,...c.gas,...c.water]))];
+const level=k=>{const s=ids(k).map(st);return pw(k)>=MAJOR[k]?'bad':s.includes('down')||news(k).length?'warn':s.filter(x=>x=='unknown').length>s.length/2?'unknown':'ok'};
+const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const RANK=['down','problem','unknown','up'],byRank=(a,b)=>RANK.indexOf(st(a))-RANK.indexOf(st(b))||nm(a).localeCompare(nm(b),lang);
+const light=s=>{const e=el('i','l '+s);e.setAttribute('aria-hidden','true');return e},badge=s=>el('span','b '+s,T[lang].s[s]);
+
+// ---- Status board: twelve groups of lights, a search box and a location filter.
+function detail(i){
+ const t=T[lang],x=sv(i),s=st(i),n=stale()?[]:x.notes||[],d=$('detail');
+ const where=data.cities.filter(c=>[...c.power,...c.gas,...c.water].includes(i)).map(c=>c[lang]);
+ const say=x.notes&&s!='unknown'?n.length?[el('p','',t.reported),el('ul','',...n.map(v=>el('li','',own(v))))]:[el('p','',t.noRep)]:[el('p','',s=='up'?t.site:s=='down'?t.siteDown:t.siteUnk)];
+ d.replaceChildren(el('div','dh',el('h3','',nm(i)),badge(s)),el('p','',t.where+(F()?' : ':': ')+t.from[x.from]),...(x.dc?[el('p','',t.dc+x.dc)]:[]),...(where.length?[el('p','',where.join(', '))]:[]),...say,...(x.fixed&&!stale()?[el('p','',t.fixed(x.fixed))]:[]),
+  el('div','df',link(t.official,x.url),btn('',()=>d.close(),t.close)));
+ d.setAttribute('aria-label',nm(i));d.showModal();
+}
+const tile=i=>{const t=T[lang],x=sv(i),s=st(i);return btn('tile '+s,()=>detail(i),el('span','n',nm(i)),el('span','w',t.from[x.from]+(s=='up'&&x.notes?.length?' · '+t.minor:'')),badge(s))};
+const cols=()=>innerWidth>1000?4:innerWidth>640?3:2;
+function drawBoard(){
+ const t=T[lang],all=Object.keys(data.services).filter(i=>!from||(from=='X'?!['CA','US'].includes(sv(i).from):sv(i).from==from)),q=flat(query.trim());
+ $('where').replaceChildren(...Object.entries(t.loc).map(([k,v])=>{const b=btn('',()=>{from=k;drawBoard();$('where').querySelector('[aria-pressed=true]').focus()},v);b.setAttribute('aria-pressed',from==k);return b}));
+ const box=$('groups');
+ if(q){
+  const near=i=>data.cities.filter(c=>[...c.power,...c.gas,...c.water].includes(i)).map(c=>c.en+' '+c.fr).join(' ');
+  const r=all.filter(i=>flat(nm(i)+' '+t.g[sv(i).group]+' '+near(i)).includes(q)).sort(byRank);
+  box.className='tiles';box.replaceChildren(...r.map(tile));$('found').textContent=r.length?'':t.none;$('attn').hidden=true;return}
+ $('found').textContent='';box.className='groups';
+ const bad=all.filter(i=>['down','problem'].includes(st(i))).sort(byRank);
+ $('attn').hidden=false;$('attn').replaceChildren(...(bad.length?[el('h3','',t.attn),el('div','tiles',...bad.map(tile))]:[el('p','calm',stale()?t.s.unknown:t.calm)]));
+ const gs=Object.keys(t.g).map(g=>[g,all.filter(i=>sv(i).group==g).sort(byRank)]).filter(([,l])=>l.length),kids=gs.map(([g,l])=>{
+  const b=btn('group'+(g==open?' on':''),()=>{open=open==g?'':g;drawBoard();const e=$('groups').querySelector('[data-g="'+g+'"]');e.focus();e.scrollIntoView({block:'nearest'})},el('span','gn',t.g[g]),el('span','gc',t.upOf(l.filter(i=>st(i)=='up').length,l.length)),el('span','ls',...l.map(i=>light(st(i)))));
+  b.dataset.g=g;b.setAttribute('aria-expanded',g==open);return b});
+ // The open group unfolds right under the row that was clicked.
+ const at=gs.findIndex(([g])=>g==open);
+ if(at>=0)kids.splice(Math.min(kids.length,(Math.floor(at/cols())+1)*cols()),0,el('div','tiles in',...gs[at][1].map(tile)));
+ box.replaceChildren(...kids);
+}
+
+// ---- Map
+function pick(k){prov=k;south=false;store.prov=k;drawMap()}
+function drawMap(){
+ const t=T[lang],o=(v,x)=>{const e=el('option','',x);e.value=v;return e};
+ $('prov').replaceChildren(o('',t.allP),...Object.keys(PV).map(k=>o(k,pn(k))));$('prov').value=prov;$('prov').setAttribute('aria-label',t.pickP);
+ $('key').replaceChildren(...['#2b5475','#8f6410','#b3352b','#536074'].map((c,i)=>{const b=el('i');b.style.background=c;return el('span','',b,t.key[i])}));
+ if(geo){
+  let [x,y,w,h]=[0,0,geo.w,geo.h];
+  if(prov){let b=geo.provinces[prov].box;if(south){const c=data.cities.flatMap((c,i)=>c.prov==prov&&SOUTH[prov].includes(c.en)?[geo.cities[i]]:[]),X=c.map(p=>p[0]),Y=c.map(p=>p[1]);b=[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]}const p=Math.max(b[2]-b[0],b[3]-b[1])*.12+6;w=b[2]-b[0]+2*p;h=b[3]-b[1]+2*p;x=b[0]-p;y=b[1]-p;const r=geo.w/geo.h;if(w/h<r){x-=(h*r-w)/2;w=h*r}else{y-=(w/r-h)/2;h=w/r}}
+  const W=$('map').clientWidth||700,placed=[],u=w/W,s=svg('svg',{viewBox:[x,y,w,h].join(' '),role:'group','aria-label':t.mapH});
+  const order=Object.keys(PV).sort((a,b)=>(a==prov)-(b==prov));
+  for(const k of order){const lv=level(k),i=['ok','warn','bad','unknown'].indexOf(lv),p=svg('path',{d:geo.provinces[k].d,class:lv+(k==prov?' on':''),tabindex:0,role:'button','aria-label':pn(k)+'. '+t.key[i]},svg('title',{},pn(k)+' · '+t.key[i]));p.onclick=()=>pick(k);p.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(k)}};s.append(p)}
+  const txt=(x,y,z,v)=>svg('text',{x,y,'font-size':z*u,'stroke-width':z*u/5},v);
+  if(!prov)for(const k in PV){let [cx,cy]=geo.provinces[k].c;if(k=='PE'){cy-=16;cx+=10}if(k=='NS'){cx+=26;cy+=22}if(k=='NB')cx-=6;const lv=level(k);s.append(txt(cx,cy,Math.max(11,Math.min(18,W/40)),(lv=='bad'?'! ':'')+k))}
+  // City names are placed where they fit. A name with no room is left out; its dot still works.
+  const hits=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1],dots=[],names=[];
+  data.cities.forEach((c,i)=>{if(!prov||c.prov==prov){const [cx,cy]=geo.cities[i];placed.push([cx-6*u,cy-6*u,cx+6*u,cy+6*u])}});
+  data.cities.forEach((c,i)=>{if(prov&&c.prov!=prov)return;const [cx,cy]=geo.cities[i],q=[...c.power,...c.gas,...c.water].map(st),v=q.includes('down')?'bad':q.every(z=>z=='unknown')?'unknown':'ok';
+   const dot=svg('circle',{cx,cy,r:(prov?5.5:W<500?2.2:3.5)*u,'stroke-width':1.2*u,class:v+(prov?' go':'')},svg('title',{},c[lang]));dot.onclick=()=>{const e=$('panel').querySelector('[data-c="'+i+'"]');$('panel').querySelectorAll('details').forEach(x=>x.open=x==e);e.scrollIntoView({block:'nearest'})};dots.push(dot);
+   if(!prov)return;const label=(v=='bad'?'! ':'')+c[lang],L=label.length*8.2;
+   for(const [dx,dy,an] of [[0,-11,'middle'],[10,5,'start'],[-10,5,'end'],[0,22,'middle'],[9,-8,'start'],[-9,-8,'end'],[9,17,'start'],[-9,17,'end']]){const X=cx+dx*u,Y=cy+dy*u,l=X-(an=='middle'?L/2:an=='end'?L:0)*u,b=[l,Y-12*u,l+L*u,Y+3*u];
+    if(b[0]<x||b[2]>x+w||placed.some(p=>hits(p,b)))continue;placed.push(b);const n=txt(X,Y,15,label);n.style.textAnchor=an;names.push(n);break}});
+  s.append(...names,...dots);
+  $('map').replaceChildren(s)}
+ $('south').hidden=!SOUTH[prov];$('south').textContent=south?t.zoomOut:t.zoom;
+ const box=[];
+ if(!prov){box.push(el('h3','',t.allP),el('p','',t.pickP));
+  for(const k in PV){const lv=level(k),n=pw(k),b=link(pn(k),'#m');b.onclick=e=>{e.preventDefault();pick(k)};
+   box.push(el('div','row',b,el('span','s '+lv,t.key[['ok','warn','bad','unknown'].indexOf(lv)]),...(n!=null?[el('small','',t.out(num(n)))]:[])))}
+ }else{const n=pw(prov);box.push(el('h3','',pn(prov)),el('p','',n!=null?t.out(num(n))+(prov=='ON'?t.only:'')+'. ':t.noCount+' ',...(OUT[prov]?[link(t.outMap,OUT[prov])]:[])),
+   el('p','',...(WATER[prov]?[link(t.advis,WATER[prov])]:[t.askW]),' · ',link(t.fn,FN)));
+  const ns=news(prov);if(ns.length)box.push(el('div','city',el('h4','',t.inNews),...ns.map(i=>el('p','',link(i.title,i.link),' '+i.by+', '+day(i.date)))));
+  for(const [c,i] of data.cities.map((c,i)=>[c,i]).filter(([c])=>c.prov==prov).sort((a,b)=>a[0][lang].localeCompare(b[0][lang],lang))){const g=['power','gas','water'].map(k=>[k,c[k]]),d=el('details','',el('summary','',el('span','',c[lang]),el('span','ls',...g.flatMap(([,l])=>l.map(i=>light(st(i)))))),el('div','rows',...g.map(([k,l])=>el('div','',el('span','dt',t[k]),...(l.length?l.map(i=>btn('mini',()=>detail(i),nm(i),badge(st(i)))):[el('span','dt',t.noGas)])))));d.dataset.c=i;box.push(d)}}
+ $('panel').replaceChildren(...box);$('panel').scrollTop=0;
+}
+
+// ---- Everything else
+const no=x=>[el('li','',x?'—':T[lang].cant)];
+// Long lists show four items until asked for more.
+function list(id,items){const t=T[lang],u=$(id),cut=!full[id]&&items.length>5;u.replaceChildren(...(cut?items.slice(0,4):items),...(items.length>5?[el('li','',btn('',()=>{full[id]=!full[id];draw()},cut?t.more:t.less))]:[]))}
+function draw(){
+ const t=T[lang],col=lang=='fr'?' : ':': ';document.documentElement.lang=lang;document.title=t.name;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('lang').textContent=t.other;$('lang').lang=lang=='en'?'fr':'en';
+ $('find').placeholder=t.find;$('find').setAttribute('aria-label',t.find);$('where').setAttribute('aria-label',t.where);
+ $('nav').replaceChildren(...t.nav.map(([i,x])=>{const a=link(x,'#'+i);if(i=='exp')a.onclick=()=>$('expd').open=true;return a}));
+ $('cards').replaceChildren(...t.acts.map(([h,p,...l])=>el('div','',el('h3','',h),el('p','',p),...l.map(([a,u])=>el('p','',link(a,u))))));
+ $('res').replaceChildren(...t.res.map(([a,u,p])=>el('div','',link(a,u),el('p','',p))));
+ if(!data){$('head').textContent=failed?t.fail:'…';return}
+ const I=Object.keys(data.services),off=data.official[lang],em=stale()?null:data.emergency[lang],al=data.alerts[lang],inc=data.incidents;
+ const lead=b=>stale()?[]:I.filter(i=>sv(i).lead&&sv(i).lead.bad==b).slice(0,5).map(i=>[nm(i)+col+(sv(i).lead.text?own(sv(i).lead.text):t.s.down),sv(i).url]);
+ const bad=[...lead(true),...Object.keys(MAJOR).filter(k=>pw(k)>=MAJOR[k]).map(k=>[pn(k)+col+t.out(num(pw(k))),OUT[k]]),...(em||[]).filter(a=>a.severe).map(a=>[a.title+(a.area?' ('+a.area+')':''),'https://www.alertready.ca/']),...(al||[]).filter(a=>a.major&&since(a.date,168)).slice(0,2).map(a=>[a.title,a.link])];
+ const watch=[...lead(false),...(off||[]).filter(a=>a.pin&&since(a.date,720)).map(a=>[a.by+col+a.title,a.link]),...(inc||[]).filter(a=>since(a.date,a.kind=='cyber'?168:24)).slice(0,3).map(a=>[a.by+col+a.title,a.link])];
+ const miss=stale()||data.partial,lv=bad.length?'bad':watch.length?'warn':miss?'unknown':'ok',n=bad.length+watch.length;
+ $('level').className='pill '+lv;$('level').textContent=t.lv[lv];$('head').textContent=n?t.things(n):miss?t.unsure:t.good;
+ $('top').replaceChildren(...bad.map(([x,u])=>el('li','',el('b','','! '),link(x,u))),...watch.map(([x,u])=>el('li','',link(x,u))));
+ $('when').textContent=t.checked+new Date(data.updated).toLocaleString(loc(),{dateStyle:'long',timeStyle:'short'});$('notice').hidden=!stale();$('notice').textContent=t.stale;
+ const p=Object.keys(MAJOR).map(pw),q='?';
+ $('kpi').replaceChildren(...[[stale()?q:I.filter(i=>st(i)=='up').length+' / '+I.length,'#board'],[p.includes(null)?q:num(p.reduce((a,b)=>a+b,0)),'#m'],[off?off.length:q,'#gov'],[inc?inc.length:q,'#inc']].map(([v,u],i)=>{const a=link('',u);a.append(el('b','',String(v)),el('span','',t.k[i]));return a}));
+ drawBoard();drawMap();
+ $('emerg').className='box'+(em?.some(a=>a.severe)?' bad':'');
+ $('emerg').replaceChildren(el('h3','',t.emH),...(em?em.length?em.slice(0,8).map(a=>el('p','',el('strong','',(a.severe?'! ':'')+a.title),' '+a.by+(a.area?'. '+t.until+a.area:''))):[el('p','s ok',t.emNone)]:[el('p','s unknown',t.cant)]),el('p','sub',t.emP+' ',link('alertready.ca','https://www.alertready.ca/')));
+ list('official',off?.length?off.map(a=>el('li','',...(a.pin?[el('span','tag',t.pin),' ']:[]),link(a.title,a.link),el('p','',a.by+' · '+day(a.date)))):no(off));
+ list('incidents',inc?.length?inc.map(a=>el('li','',link(a.title,a.link),el('p','',el('span','tag',t.kinds[a.kind]),' '+[a.by,day(a.date),...(a.where||[]).map(pn)].join(' · ')))):inc?[el('li','',t.noInc)]:no(inc));
+ list('alerts',al?.length?al.map(a=>{const m=a.major?['major','majorDo']:a.home?['home','homeDo']:['it','itDo'],b=btn('',async()=>{const x=[a.title,t[m[0]]+' '+t[m[1]],t.src+a.link].join('\n\n');try{await navigator.clipboard.writeText(x);b.textContent=t.copied;setTimeout(()=>b.textContent=t.copy,2000)}catch{prompt(t.copy,x)}},t.copy);
+  return el('li','al',el('h4','',link(a.title,a.link)),el('p','',el('strong','',t[m[0]]),' '+t[m[1]]+' '+(a.date?day(a.date):'')),b)}):no(al));
+ const tr=(c,...x)=>el('tr','',...x.map(v=>el(c,'',v))),k=data.exploited;$('kevH').textContent=t.kevH;
+ $('kev').replaceChildren(...(k?[el('thead','',tr('th',...t.kevC)),el('tbody','',...k.items.map(x=>tr('td',link(x.cve,'https://nvd.nist.gov/vuln/detail/'+x.cve),x.product,day(x.added),x.ransomware?t.yes:t.no)))]:[el('tbody','',tr('td',t.cant))]));
+}
+let wide=innerWidth;addEventListener('resize',()=>{if(data&&innerWidth!=wide){wide=innerWidth;drawBoard();drawMap()}});
+$('find').oninput=e=>{query=e.target.value;if(data)drawBoard()};
+$('detail').onclick=e=>{if(e.target==$('detail'))$('detail').close()};
+$('prov').onchange=e=>pick(e.target.value);$('all').onclick=()=>pick('');$('south').onclick=()=>{south=!south;drawMap()};
+$('lang').onclick=()=>{lang=lang=='en'?'fr':'en';store.lang=lang;draw()};
+const load=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};
+async function refresh(){try{data=await load('data.json')}catch{failed=true}if(!geo)try{geo=await load('map.json')}catch{}if(!$('detail').open)draw()}
+draw();refresh();setInterval(refresh,6e5);

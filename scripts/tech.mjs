@@ -1,6 +1,6 @@
 // Reads the public status feeds of technology providers. Same rule as parse.mjs:
 // pure functions that throw when a feed is not what we expect.
-// Each returns { open, recent, elsewhere }. In `open`, `major` means a serious problem
+// Each returns { open, recent, elsewhere } and, for a full outage, down: true. In `open`, `major` means a serious problem
 // still in progress and `serious` one the provider says is fixed and being watched.
 import { plain, azure as azureFeed, aws as awsFeed, gcp as gcpFeed } from './parse.mjs';
 const WEEK = 7 * 864e5, short = s => plain(s).slice(0, 180);
@@ -28,7 +28,7 @@ export function statuspage(summary, history, now = Date.now()) {
   if (!open.length && ['minor', 'major', 'critical'].includes(level)) open.push({ title: short(j.status.description), date: null, major: level !== 'minor', serious: level !== 'minor' });
   let past = [];
   try { past = JSON.parse(history).incidents ?? []; } catch { /* history is a bonus */ }
-  return { open, recent: past.filter(i => !live(i) && i.impact !== 'none' && now - Date.parse(when(i)) < WEEK).slice(0, 3).map(i => ({ title: short(i.name), date: when(i) })), elsewhere: 0 };
+  return { open, down: level === 'critical', recent: past.filter(i => !live(i) && i.impact !== 'none' && now - Date.parse(when(i)) < WEEK).slice(0, 3).map(i => ({ title: short(i.name), date: when(i) })), elsewhere: 0 };
 }
 
 // Microsoft shows full Microsoft 365 details only to signed-in administrators. The public
