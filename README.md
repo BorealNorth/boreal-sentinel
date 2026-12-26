@@ -37,3 +37,6 @@ Some power files sit behind the utilities' public maps and can change without no
 ## Run locally
 After changing `site/app.js` or `site/style.css`, run `npm run stamp`.
 `npm test`, `npm run update`, then `npm start` and open http://localhost:8080
+
+## Copyright
+© 2026 Boreal Sentinel. All rights reserved. See [LICENSE](LICENSE).
