@@ -50,12 +50,20 @@ test('official statements: guide pinned first, G7 and old items dropped', () => 
   assert.deepEqual(r.map(i => i.title), ['Guide', 'Update']);
 });
 test('a website is only "down" after working recently and failing twice', () => {
-  const now = Date.now(), ok = siteState(true, null, now);
-  assert.equal(ok.state, 'ok');
-  const one = siteState(false, ok, now + 18e5), two = siteState(false, one, now + 36e5);
-  assert.deepEqual([one.state, two.state], ['unknown', 'down']);
-  assert.equal(siteState(false, { lastOk: null, fails: 9 }, now).state, 'unknown');
-  assert.equal(siteState(true, two, now).fails, 0);
+  const start = Date.now(), run = (pattern, before = null) => [...pattern].reduce(([b, t], c) => [siteState(c === '1', b, t), t + 3e5], [before, start])[0];
+  const good = '1'.repeat(20);
+  assert.equal(run(good).state, 'ok');
+  assert.deepEqual([run(good + '0').state, run(good + '00').state, run(good + '000').state], ['unknown', 'unknown', 'down']);
+  assert.equal(run(good + '000' + '1').state, 'ok');
+  // Still down hours later, and a second outage soon after a long one still counts.
+  assert.equal(run(good + '0'.repeat(60)).state, 'down');
+  assert.equal(run('1'.repeat(50) + '0'.repeat(40) + '1000').state, 'down');
+  // Real pattern of a site that refuses most of our machines (Greater Sudbury, December 2026).
+  for (let n = 1; n <= 66; n++) assert.notEqual(run('0000110000000010000000'.repeat(3).slice(0, n)).state, 'down');
+  // Too little history, or never reached, accuses nobody.
+  assert.equal(run('1000').state, 'unknown'); assert.equal(run('0'.repeat(30)).state, 'unknown');
+  // Three quick failures within a few minutes are not enough.
+  const b = run(good), t = start + 72e5; assert.equal(siteState(false, siteState(false, siteState(false, b, t), t + 6e4), t + 12e4).state, 'unknown');
 });
 test('serious CCCS alerts come first', () => {
   const r = alerts(rss(item('X security advisory (AV26-2)') + item('AL26-009 - Active attack', undefined, new Date(Date.now() - 864e5).toUTCString())));

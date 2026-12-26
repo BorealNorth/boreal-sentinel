@@ -87,12 +87,18 @@ export function official(xml, now = Date.now()) {
     .sort((a, b) => b.pin - a.pin || b.date.localeCompare(a.date)).slice(0, 4);
 }
 
-// A website is "down" only if it answered within the last day and has now failed two
-// checks in a row. One that never answers us probably just blocks robots.
+// A website is "down" only if we could normally reach it: at least 90% of 12 or more earlier checks
+// answered, one of them within the last day. It must then fail three checks in a row over 9 minutes.
+// Some sites refuse most of the machines that run our checks; those stay "not checked".
+// `past` is the record before the current failures: 1 for answered, 0 for not.
 export function siteState(answered, before, now = Date.now()) {
-  if (answered) return { state: 'ok', lastOk: new Date(now).toISOString(), fails: 0 };
-  const lastOk = before?.lastOk ?? null, fails = (before?.fails ?? 0) + 1;
-  return { state: lastOk && now - Date.parse(lastOk) < 864e5 && fails >= 2 ? 'down' : 'unknown', lastOk, fails };
+  const past = before?.past ?? '', failed = before?.fails ?? 0, lastOk = before?.lastOk ?? null;
+  // A long outage counts as four failures, so a normally reliable site keeps its good record.
+  if (answered) return { state: 'ok', lastOk: new Date(now).toISOString(), fails: 0, past: (past + '0'.repeat(Math.min(failed, 4)) + '1').slice(-60) };
+  const fails = failed + 1, since = (failed && before.since) || new Date(now).toISOString();
+  const reliable = past.length >= 12 && past.split('1').length - 1 >= past.length * 0.9;
+  const down = reliable && now - Date.parse(lastOk) < 864e5 && fails >= 3 && now - Date.parse(since) >= 9 * 6e4;
+  return { state: down ? 'down' : 'unknown', lastOk, fails, since, past };
 }
 
 // Customers without power, from the files behind each utility's public outage map.

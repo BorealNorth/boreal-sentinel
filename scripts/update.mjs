@@ -70,7 +70,7 @@ const checkSites = async () => {
   const ours = up.filter(x => !x).length > ids.length / 2;
   return Object.fromEntries(ids.map((id, i) => {
     const before = previous[id];
-    return [id, ours && !up[i] ? { state: 'unknown', lastOk: before?.lastOk ?? null, fails: 0 } : P.siteState(up[i], before)];
+    return [id, ours && !up[i] ? { ...before, state: 'unknown', fails: 0 } : P.siteState(up[i], before)];
   }));
 };
 

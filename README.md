@@ -14,7 +14,7 @@ A scheduled job (about every 5 minutes; each run starts the next, with GitHub's 
 - `scripts/places.mjs`: services, cities and providers. `scripts/tech.mjs` and `scripts/parse.mjs`: how each feed is read.
 - `site/`: the page. `data.json` and the feeds are generated on each run.
 
-**Up** means a company reports no serious problem, or its website answers. **Down** means a website that worked in the last day failed two checks in a row, or the company reports a critical outage.
+**Up** means a company reports no serious problem, or its website answers. **Down** means a website we can normally reach (90% of earlier checks) failed three checks in a row, or the company reports a critical outage.
 
 ## Security
 - A strict content security policy: the page runs only its own script and loads nothing from other sites.
