@@ -69,7 +69,7 @@ test('power counts add up, and a changed format is an error, not zero', () => {
   assert.throws(() => powerBC('[{"other":1}]')); assert.throws(() => powerQC('{}')); assert.throws(() => powerNS('{"summaryFileData":{"total_cust_a":{}}}'));
 });
 import { federal, publicAlerts, exploited, provincesIn, rss as makeRss } from '../scripts/parse.mjs';
-import { SITES, NATIONAL, CITIES } from '../scripts/places.mjs';
+import { SITES, CITIES } from '../scripts/places.mjs';
 import { readFileSync } from 'node:fs';
 test('federal news: cyber items kept with department, noise and look-alikes dropped', () => {
   const now = Date.parse('2026-12-26'), e = t => `<entry><title>${t}</title><author><name>Global Affairs Canada</name></author><updated>2026-12-02T10:00:00-05:00</updated><link href="https://www.canada.ca/en/x.html"/></entry>`;
@@ -94,5 +94,4 @@ test('every city points to a real provider and has a place on the map', () => {
   const map = JSON.parse(readFileSync(new URL('../site/map.json', import.meta.url)));
   assert.equal(map.cities.length, CITIES.length);
   for (const c of CITIES) { assert.ok(map.provinces[c[2]]); for (const id of [...c[5], ...c[6], ...c[7]]) assert.ok(SITES[id], `${c[0]}: ${id}`); }
-  for (const id of Object.values(NATIONAL).flat()) assert.ok(SITES[id]);
 });

@@ -38,7 +38,7 @@ export function aws(bytes) {
   if (!Array.isArray(list)) throw new Error('unexpected AWS format');
   return list.filter(e => String(e.status) !== '0').map(e => {
     const region = String(e.arn ?? '').split(':')[3] || 'global';
-    return { text: plain([e.service_name, e.region_name, e.summary].filter(Boolean).join(' – ')), canada: AWS_REGIONS.test(region) };
+    return { text: plain([e.service_name, e.region_name, e.summary].filter(Boolean).join(' – ')), canada: AWS_REGIONS.test(region), major: String(e.status) !== '1', date: e.date > 0 ? new Date(e.date * 1000).toISOString() : null };
   });
 }
 
@@ -47,7 +47,7 @@ export function gcp(text) {
   if (!Array.isArray(list)) throw new Error('unexpected Google Cloud format');
   return list.filter(i => !i.end).map(i => {
     const where = (i.currently_affected_locations ?? []).map(l => l.id);
-    return { text: plain(i.external_desc).slice(0, 200), canada: !where.length || where.some(id => /^(northamerica-northeast[12]|global)$/.test(id)) };
+    return { text: plain(i.external_desc).slice(0, 200), raw: i.external_desc, date: iso(i.begin), major: i.status_impact === 'SERVICE_OUTAGE' || i.severity === 'high', canada: !where.length || where.some(id => /^(northamerica-northeast[12]|global)$/.test(id)) };
   });
 }
 
@@ -99,6 +99,7 @@ export function siteState(answered, before, now = Date.now()) {
 const count = n => { if (!Number.isInteger(n) || n < 0) throw new Error('unexpected outage format'); return n; };
 export const powerBC = t => count(JSON.parse(t).reduce((s, o) => s + o.numCustomersOut, 0));
 export const powerQC = t => count(JSON.parse(t).pannes.reduce((s, o) => s + o[0], 0));
+export const powerON = t => count(JSON.parse(t).summaryFileData.totals[0].total_cust_a.val);
 export const powerNS = t => count(JSON.parse(t).summaryFileData.total_cust_a.val);
 
 // Federal news releases about cyber, from every department on Canada.ca.
@@ -141,4 +142,4 @@ export const provincesIn = t => Object.keys(WHERE).filter(k => WHERE[k].test(t))
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const rss = (title, link, items) => `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${esc(title)}</title><link>${esc(link)}</link><description>${esc(title)}</description>\n${items.map(i =>
-  `<item><title>${esc(`[${i.by}] ${i.title}`)}</title><link>${esc(i.link)}</link><guid>${esc(i.link)}</guid><pubDate>${new Date(i.date).toUTCString()}</pubDate></item>`).join('\n')}\n</channel></rss>\n`;
+  `<item><title>${esc(`[${i.by}] ${i.title}`)}</title><link>${esc(i.link)}</link><guid isPermaLink="false">${esc(`${i.link}#${i.date}`)}</guid><pubDate>${new Date(i.date).toUTCString()}</pubDate></item>`).join('\n')}\n</channel></rss>\n`;
