@@ -22,9 +22,8 @@ jobs:
       # Private memory between runs: when each website last answered.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: { path: .state, key: 'state-${{ github.run_id }}', restore-keys: state- }
-      - run: |
-          export SITE_URL="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
-          npm run update
+      - run: npm run update
+        env: { SITE_URL: 'https://borealsentinel.ca/' }
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with: { path: site }
   deploy:

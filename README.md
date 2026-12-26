@@ -22,7 +22,7 @@ A scheduled job (about every 5 minutes; each run starts the next, with GitHub's 
 - No dependencies. Workflow actions are pinned to exact commits, and the job that reads outside sites cannot publish or change code.
 
 ## If the web address changes
-Replace `https://borealnorth.github.io/boreal-sentinel/` in `site/index.html`, `site/sitemap.xml` and `scripts/update.mjs`.
+Replace `https://borealsentinel.ca/` in `site/index.html`, `site/sitemap.xml`, `scripts/update.mjs`, `LICENSE` and `.github/workflows/publish.yml`. The domain is on Cloudflare (DNS only, not proxied) and set in Settings > Pages.
 
 ## Before commercial use
 Hydro-Québec's open data licence is non-commercial (CC BY-NC 4.0). Check Global News' and Alert Ready's terms too.

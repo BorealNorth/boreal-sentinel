@@ -142,8 +142,8 @@ const page = (await readFile(out('index.html'), 'utf8')).match(/app\.js\?v=(\w+)
 await writeFile(out('data.json'), JSON.stringify({ updated, page, partial: sources.some(s => !s.ok && !s.minor), services, cities, incidents, power, alerts, official, emergency, exploited }));
 for (const l of ['en', 'fr']) {
   const items = [...(official[l] ?? []), ...(alerts[l] ?? []).map(i => ({ ...i, by: CCCS[l] })), ...(incidents ?? [])].sort((a, b) => b.date.localeCompare(a.date));
-  await writeFile(out(`feed-${l}.xml`), P.rss(l === 'en' ? 'Boreal Sentinel' : 'Sentinelle boréale', process.env.SITE_URL ?? 'https://borealnorth.github.io/boreal-sentinel/', items));
+  await writeFile(out(`feed-${l}.xml`), P.rss(l === 'en' ? 'Boreal Sentinel' : 'Sentinelle boréale', process.env.SITE_URL ?? 'https://borealsentinel.ca/', items));
 }
 const techItems = tech.flatMap(p => [...p.open, ...p.recent].filter(i => i.date).map(i => ({ ...i, by: p.name, link: p.url })));
-await writeFile(out('feed-tech.xml'), P.rss('Boreal Sentinel – Technology', process.env.SITE_URL ?? 'https://borealnorth.github.io/boreal-sentinel/', techItems.sort((a, b) => b.date.localeCompare(a.date))));
+await writeFile(out('feed-tech.xml'), P.rss('Boreal Sentinel – Technology', process.env.SITE_URL ?? 'https://borealsentinel.ca/', techItems.sort((a, b) => b.date.localeCompare(a.date))));
 console.log(`Saved. ${sources.filter(s => s.ok).length} of ${sources.length} sources worked; ${Object.values(sites).filter(s => s.state === 'ok').length} of ${Object.keys(sites).length} websites answered.`);
