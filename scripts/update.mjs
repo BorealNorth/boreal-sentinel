@@ -4,8 +4,11 @@ import * as P from './parse.mjs';
 import * as T from './tech.mjs';
 
 const headers = { 'user-agent': 'Mozilla/5.0 (compatible; StatusPage/1.0)' };
+const pause = ms => new Promise(r => setTimeout(r, ms));
 const get = async url => {
-  const r = await fetch(url, { signal: AbortSignal.timeout(25000), headers });
+  const ask = () => fetch(url, { signal: AbortSignal.timeout(25000), headers });
+  // One retry, for connection trouble only.
+  const r = await ask().catch(async () => { await pause(3000); return ask(); });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r;
 };
@@ -47,18 +50,20 @@ const answers = async (name, url) => {
     const title = (await r.text()).match(/<title[^>]*>([^<]{0,90})/i)?.[1] ?? '';
     if (r.status >= 500) throw new Error(`HTTP ${r.status}`);
     console.log(`site | ${name} | ${r.status} | ${new URL(r.url).host} | ${title.replace(/\s+/g, ' ').trim()}`);
-    return true;
+    return { guard: P.guarded(r.status, title) };
   };
-  try { return await once().catch(async () => { await new Promise(r => setTimeout(r, 5000)); return once(); }); } catch (e) { warn(name, e); return false; }
+  try { return await once().catch(async () => { await pause(5000); return once(); }); } catch (e) { warn(name, e); return false; }
 };
 const checkSites = async () => {
   const ids = Object.keys(SITES), old = Object.values(previous?.sites ?? {}).flat();
-  const up = await Promise.all(ids.map(id => answers(...SITES[id])));
+  // Twenty at a time: opening them all together makes connections fail on our side.
+  const up = [], queue = ids.map((id, i) => [id, i]);
+  await Promise.all(Array.from({ length: 20 }, async () => { for (let q; (q = queue.shift());) up[q[1]] = await answers(...SITES[q[0]]); }));
   // If half of them fail together, the fault is ours, so accuse nobody.
   const ours = up.filter(x => !x).length > ids.length / 2;
   return Object.fromEntries(ids.map((id, i) => {
     const [name, url] = SITES[id], before = old.find(o => o.name === name);
-    return [id, { name, url, ...(ours && !up[i] ? { state: 'unknown', lastOk: before?.lastOk ?? null, fails: 0 } : P.siteState(up[i], before)) }];
+    return [id, { name, url, ...(ours && !up[i] ? { state: 'unknown', lastOk: before?.lastOk ?? null, fails: 0 } : P.siteState(!!up[i], before)), ...(up[i]?.guard ? { guard: true } : {}) }];
   }));
 };
 
@@ -94,14 +99,16 @@ const CCCS = { en: 'Canadian Centre for Cyber Security', fr: 'Centre canadien po
 const both = async (name, url, type, fn) => { const [en, fr] = await Promise.all(['en', 'fr'].map(l => source(`${name} (${l.toUpperCase()})`, url, type, () => fn(l)))); return { en, fr }; };
 const naad = text('https://rss.naad-adna.pelmorex.com/'); naad.catch(() => {});
 
-const [tech, sites, incidents, power, alerts, centre, federal, emergency, exploited] = await Promise.all([
-  getTech(), checkSites(), getNews(), getPower(),
+const [tech, incidents, power, alerts, centre, federal, emergency, exploited] = await Promise.all([
+  getTech(), getNews(), getPower(),
   both('Cyber Centre alerts', 'https://www.cyber.gc.ca/en/alerts-advisories', 'official', async l => P.alerts(await text(`https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=${l}`))),
   both('Cyber Centre news', 'https://www.cyber.gc.ca/en/rss-feeds', 'official', async l => P.official(await text(`https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=news_events_guidance&lang=${l}`))),
   both('Government of Canada news', 'https://www.canada.ca/en/news.html', 'official', async l => P.federal(await text(`https://api.io.canada.ca/io-server/gc/news/${l}/v2?sort=publishedDate&orderBy=desc&pick=1000&format=atom`))),
   both('Alert Ready public alerts', 'https://www.alertready.ca/', 'official', async l => P.publicAlerts(await naad, l)),
   source('CISA exploited flaws', 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog', 'official', async () => P.exploited(await text('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'))),
 ]);
+
+const sites = await checkSites();
 
 // One list of federal messages: the pinned public guide first, then newest first.
 const official = Object.fromEntries(['en', 'fr'].map(l => [l, !centre[l] && !federal[l] ? null
