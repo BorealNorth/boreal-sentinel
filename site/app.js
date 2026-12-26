@@ -1,5 +1,5 @@
 'use strict';
-const T={en:{name:'Boreal Sentinel',tag:'Independent watch on Canada’s critical services',other:'Français',
+const T={en:{name:'Boreal Sentinel',title:'Boreal Sentinel | Is it down? Canadian service status',contact:'Report a mistake or suggest a service',contactNote:' (free GitHub account needed)',tag:'Independent watch on Canada’s critical services',other:'Français',
  lv:{bad:'! Major problem',warn:'Worth watching',ok:'✓ Normal',unknown:'? Some checks failed'},
  good:'No major problems found',things:n=>n>1?n+' things to know right now':'1 thing to know right now',unsure:'We could not check everything',
  stale:'This page has not refreshed recently, so old results are hidden.',fail:'Status could not be loaded. Please try again later.',checked:'Last checked ',
@@ -18,7 +18,7 @@ const T={en:{name:'Boreal Sentinel',tag:'Independent watch on Canada’s critica
  kevH:'Flaws attackers are using now',kevP:'Newest entries in CISA’s Known Exploited Vulnerabilities list (United States).',kevC:['CVE','Product','Added','Ransomware'],yes:'Known',no:'Not known',
  resH:'Data and resources',res:[['Our feed (RSS)','feed-en.xml','Messages, alerts and incidents in one feed'],['Technology feed (RSS)','feed-tech.xml','Provider incidents. Add it to Teams, Slack or Outlook to get notified'],['National Cyber Threat Assessment 2027–2028','https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028','Cyber Centre'],['Threat notification service','https://www.cyber.gc.ca/en/tools-services/national-cyber-threat-notification-system','Cyber Centre, for organizations'],['Baseline controls for small organizations','https://www.cyber.gc.ca/en/guidance/baseline-cyber-security-controls-small-and-medium-organizations','Cyber Centre'],['Cyber Centre tools and services','https://www.cyber.gc.ca/en/tools-services','Includes Assemblyline malware analysis'],['National Vulnerability Database','https://nvd.nist.gov/','NIST'],['Exploit prediction scores (EPSS)','https://www.first.org/epss/','FIRST'],['ATT&CK','https://attack.mitre.org/','MITRE attacker techniques']],
  foot:'Independent project, not connected to any government or company shown. “Up” means a company reports no serious problem or its website answers. Checks are automatic and can be wrong or late, so confirm on the official page. In an emergency, call 911. Headlines: Global News. Quebec outages: Hydro-Québec (CC BY-NC 4.0). Map: Natural Earth.'},
-fr:{name:'Sentinelle boréale',tag:'Veille indépendante des services essentiels du Canada',other:'English',
+fr:{name:'Sentinelle boréale',title:'Sentinelle boréale | En panne? État des services au Canada',contact:'Signaler une erreur ou proposer un service',contactNote:' (compte GitHub gratuit requis)',tag:'Veille indépendante des services essentiels du Canada',other:'English',
  lv:{bad:'! Problème majeur',warn:'À surveiller',ok:'✓ Normal',unknown:'? Vérifications incomplètes'},
  good:'Aucun problème majeur trouvé',things:n=>n>1?n+' choses à savoir maintenant':'1 chose à savoir maintenant',unsure:'Nous n’avons pas pu tout vérifier',
  stale:'Cette page n’a pas été actualisée récemment : les anciens résultats sont masqués.',fail:'Impossible de charger l’état. Réessayez plus tard.',checked:'Dernière vérification : ',
@@ -50,7 +50,9 @@ const link=(t,u)=>{const a=el('a','',t);if(/^(https:\/\/|#|feed-[a-z]+\.xml$)/.t
 const btn=(c,f,...k)=>{const b=el('button',c,...k);b.type='button';b.onclick=f;return b};
 const svg=(t,a,...k)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const n in a)e.setAttribute(n,a[n]);e.append(...k);return e};
 let store={};try{store=localStorage;store.getItem('x')}catch{store={}}
-let lang=['en','fr'].includes(store.lang)?store.lang:navigator.language?.startsWith('fr')?'fr':'en',data=null,geo=null,failed=false,south=false,prov=Object.hasOwn(PV,store.prov||'')?store.prov:'',open='',from='',query='',full={};
+// A shared ?lang=fr link opens in French.
+const asked=new URLSearchParams(location.search).get('lang');
+let lang=['en','fr'].includes(asked)?asked:['en','fr'].includes(store.lang)?store.lang:navigator.language?.startsWith('fr')?'fr':'en',data=null,geo=null,failed=false,south=false,prov=Object.hasOwn(PV,store.prov||'')?store.prov:'',open='',from='',query='',full={};
 const F=()=>lang=='fr'?1:0,pn=k=>PV[k][F()],loc=()=>lang+'-CA',num=n=>n.toLocaleString(loc()),day=d=>new Date(d.length==10?d+'T12:00':d).toLocaleDateString(loc(),{dateStyle:'medium'});
 // Some Canadian companies write "English // Français" in one title.
 const own=x=>x.split(' // ')[F()]||x;
@@ -135,7 +137,7 @@ const no=x=>[el('li','',x?'—':T[lang].cant)];
 // Long lists show four items until asked for more.
 function list(id,items){const t=T[lang],u=$(id),cut=!full[id]&&items.length>5;u.replaceChildren(...(cut?items.slice(0,4):items),...(items.length>5?[el('li','',btn('',()=>{full[id]=!full[id];draw()},cut?t.more:t.less))]:[]))}
 function draw(){
- const t=T[lang],col=lang=='fr'?' : ':': ';document.documentElement.lang=lang;document.title=t.name;
+ const t=T[lang],col=lang=='fr'?' : ':': ';document.documentElement.lang=lang;document.title=t.title;$('contact').replaceChildren(link(t.contact,'https://github.com/BorealNorth/boreal-sentinel/issues/new'),t.contactNote);
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('lang').textContent=t.other;$('lang').lang=lang=='en'?'fr':'en';
  $('find').placeholder=t.find;$('find').setAttribute('aria-label',t.find);$('where').setAttribute('aria-label',t.where);
  $('nav').replaceChildren(...t.nav.map(([i,x])=>{const a=link(x,'#'+i);if(i=='exp')a.onclick=()=>$('expd').open=true;return a}));
@@ -166,7 +168,7 @@ let wide=innerWidth;addEventListener('resize',()=>{if(data&&innerWidth!=wide){wi
 $('find').oninput=e=>{query=e.target.value;if(data)drawBoard()};
 $('detail').onclick=e=>{if(e.target==$('detail'))$('detail').close()};
 $('prov').onchange=e=>pick(e.target.value);$('all').onclick=()=>pick('');$('south').onclick=()=>{south=!south;drawMap()};
-$('lang').onclick=()=>{lang=lang=='en'?'fr':'en';store.lang=lang;draw()};
+$('lang').onclick=()=>{lang=lang=='en'?'fr':'en';store.lang=lang;history.replaceState(null,'',lang=='fr'?'?lang=fr':location.pathname);draw()};
 const load=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};
 async function refresh(){try{data=await load('data.json')}catch{failed=true}if(!geo)try{geo=await load('map.json')}catch{}if(!$('detail').open)draw()}
 draw();refresh();setInterval(refresh,6e5);

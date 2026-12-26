@@ -21,6 +21,9 @@ A scheduled job reads official feeds and checks websites, then publishes static 
 - Outside text is shown as text, never as HTML, and links must be HTTPS.
 - No dependencies. Workflow actions are pinned to exact commits, and the job that reads outside sites cannot publish or change code.
 
+## If the web address changes
+Replace `https://borealnorth.github.io/boreal-sentinel/` in `site/index.html`, `site/sitemap.xml` and `scripts/update.mjs`.
+
 ## Before commercial use
 Hydro-Québec's open data licence is non-commercial (CC BY-NC 4.0). Check Global News' and Alert Ready's terms too.
 Some power files sit behind the utilities' public maps and can change without notice; the page then says "could not check".
