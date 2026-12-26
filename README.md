@@ -21,6 +21,9 @@ A scheduled job (about every 5 minutes; each run starts the next, with GitHub's 
 - Outside text is shown as text, never as HTML, and links must be HTTPS.
 - No dependencies. Workflow actions are pinned to exact commits, and the job that reads outside sites cannot publish or change code.
 
+## Cyber status
+The banner at the top reads public signals only (`cyber()` in `site/app.js`). Red: an attack in the news in the last 48 hours, or a status page naming one. Amber: attack news in the last 14 days, a serious federal alert in the last 7, or three or more key services down. It cannot detect attacks nobody has reported.
+
 ## If the web address changes
 Replace `https://borealsentinel.ca/` in `site/index.html`, `site/sitemap.xml`, `scripts/update.mjs`, `LICENSE` and `.github/workflows/publish.yml`. The domain is on Cloudflare (DNS only, not proxied) and set in Settings > Pages.
 

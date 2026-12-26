@@ -1,10 +1,10 @@
 'use strict';
 const T={en:{name:'Boreal Sentinel',title:'Boreal Sentinel | Is it down? Canadian service status',contactH:'Work with us',contactP:'Collaboration, sponsorship, media, or a mistake to report. The form is hosted by Google.',contactB:'Open the contact form',tag:'Independent watch on Canada’s critical services',other:'Français',
  lv:{bad:'! Major problem',warn:'Worth watching',ok:'✓ Normal',unknown:'? Some checks failed'},
- good:'No major problems found',things:n=>n>1?n+' things to know right now':'1 thing to know right now',unsure:'We could not check everything',
+ good:'No major outages found',things:n=>n>1?n+' things to know right now':'1 thing to know right now',unsure:'We could not check everything',
  stale:'We are having trouble updating. We are working on it, and this page keeps trying. Old results are hidden, so please use the official pages for now.',late:'We are having trouble updating. We are working on it, and this page keeps trying. What you see may be out of date.',partial:'Some checks did not work this time. We will try them again at the next update.',fail:'Status could not be loaded. Please try again later.',ago:n=>n<1?'Updated just now':'Updated '+(n<60?n+' min':Math.floor(n/60)+' h '+n%60+' min')+' ago',next:x=>'Next update in about '+x,due:'Next update due any moment',trouble:'Update delayed',
  k:['services up','customers without power (BC, Ontario, Quebec, Nova Scotia)','federal cyber messages, last 45 days','reported incidents, last 14 days'],
- nav:[['board','Status board'],['m','Map'],['exp','Cyber threats'],['gov','Government messages'],['inc','Incidents'],['act','What to do'],['contact','Contact']],
+ nav:[['board','Status board'],['exp','Cyber Watch'],['m','Map'],['gov','Government messages'],['inc','Incidents'],['act','What to do'],['contact','Contact']],
  boardH:'Status board',boardP:'Every light is a service. Open a group, or search for a name.',find:'Search: bank, airline, city, app…',where:'Based in',loc:{'':'Everywhere',CA:'Canada',US:'USA',X:'Other'},from:{CA:'Canada',US:'USA',AU:'Australia'},
  g:{cloud:'Cloud',work:'Work tools and AI',canada:'Canadian tech',finance:'Banks and payments',ict:'Phone and internet',energy:'Energy',government:'Government',transport:'Travel and shipping',food:'Food',health:'Health',safety:'Public safety',city:'City power, gas, water'},
  s:{up:'Up',problem:'Problem',down:'Down',unknown:'Not checked'},upOf:(a,b)=>a+' of '+b+' up',attn:'Needs attention',calm:'Nothing is down right now.',none:'No service matches.',minor:'minor issue',close:'Close',official:'Open official page',dc:'Data centres in Canada: ',reported:'Reported by the company:',noRep:'The company reports no problem.',site:'Its website answers.',siteDown:'Its website stopped answering our checks.',siteUnk:'We could not reach it on the last check. That does not mean it is down.',fixed:n=>n+(n>1?' problems':' problem')+' fixed in the last 7 days',
@@ -14,16 +14,19 @@ const T={en:{name:'Boreal Sentinel',title:'Boreal Sentinel | Is it down? Canadia
  emH:'Emergency alerts to the public',emNone:'✓ No active non-weather alerts found.',emP:'From Alert Ready, the system that sends alerts to phones, TV and radio. Weather alerts are left out.',until:'Area: ',
  incH:'Reported incidents',incP:'News headlines about hacks and outages at critical services, picked automatically. A headline is a report, not a confirmed status.',noInc:'Nothing recent found.',cant:'This source could not be loaded.',kinds:{cyber:'Cyber',power:'Power',gas:'Gas',water:'Water',telecom:'Telecom'},
  actH:'What to do',acts:[['Get ready before a disruption','Keep water, food, a flashlight, a charged battery pack, some cash and key phone numbers on paper.',['Government checklist','https://www.cyber.gc.ca/en/guidance/preparing-digital-disruption-itsap10009'],['Get Prepared','https://www.getprepared.gc.ca/']],['Hit by a scam or fraud','Stop replying, call your bank using the number on your card, then report it.',['Report to the Anti-Fraud Centre','https://antifraudcentre-centreantifraude.ca/report-signalez-eng.htm']],['Your organization was hacked','Contact your IT team, keep the evidence, and report it to the Cyber Centre and police.',['Report a cyber incident','https://www.cyber.gc.ca/en/incident-management']],['Protect yourself today','Turn on automatic updates and two-step login, and back up what you can’t lose.',['Get Cyber Safe','https://www.getcybersafe.gc.ca/en']],['Smell gas?','Leave right away. Call 911 or your gas company from outside.'],['Got a scam text?','Forward it to 7726 (SPAM), then delete it.']],
- expH:'Cyber threats',expP:'For IT and security teams.',tabs:{alerts:'Alerts',kev:'Exploited flaws',res:'Feeds and tools'},alertP:'From the Canadian Centre for Cyber Security. Newest first.',major:'Serious alert.',majorDo:'Read it and share it with your IT person.',home:'For everyone.',homeDo:'If you use this product, install the latest update.',it:'For IT teams.',itDo:'If you run it, read the advisory and update. Home users likely have nothing to do.',copy:'Copy as a post',copied:'Copied',src:'Source: ',
- kevP:n=>'Flaws attackers are using, from the U.S. CISA list. '+n+' added in the last 7 days. If you run one of these, patch it first.',ransom:'Used in ransomware',feed:'Copy feed link',
+ expH:'Cyber Watch',expP:'Public signals of cyberattacks and new software flaws, in one place. Select anything to dig in.',cyL:'Cyber status: Canada',cyB:'Open Cyber Watch',
+  cy:{bad:'Cyberattack reported',warn:'Recent cyberattacks reported',alert:'Serious cyber alert issued',off:'Unusual outages, cause unknown',ok:'No active cyberattack reported',unknown:'Cyber status not available'},
+  cyP:{bad:'Reported in the last 48 hours. Check the source for details.',warn:'We see no report of a new attack in the last 48 hours. Latest reports:',alert:'The Canadian Centre for Cyber Security issued a serious alert in the last 7 days.',off:'Several key services stopped answering. That can be a fault, not an attack.',ok:'Based on public reports. Many attacks are never announced.',unknown:'We could not check the reports this time.'},
+  sig:['attacks in the news, last 14 days','status pages naming an attack','serious federal alerts, last 7 days','key services down now','flaws newly exploited, last 7 days'],chart:'Activity, last 14 days',kd:{all:'Everything',attack:'Attacks reported',alert:'Official alerts',flaw:'Exploited flaws',tools:'Feeds and tools'},one:['Attack reported','Exploited flaw'],quick:'Copy',seek:'Search: product, company or CVE',count:n=>n+(n==1?' event':' events'),cccs:'Canadian Centre for Cyber Security',atkDo:'This is a news report. Check with the organization before you act.',flawDo:'Attackers are using this flaw. If you run this product, update it first.',major:'Serious alert.',majorDo:'Read it and share it with your IT person.',home:'For everyone.',homeDo:'If you use this product, install the latest update.',it:'For IT teams.',itDo:'If you run it, read the advisory and update. Home users likely have nothing to do.',copy:'Copy as a post',copied:'Copied',src:'Source: ',
+ ransom:'Used in ransomware',feed:'Copy feed link',
  resP:'Add a feed to Teams, Slack or Outlook to get new items as they come.',res:[['Our feed (RSS)','feed-en.xml','Messages, alerts and incidents in one feed'],['Technology feed (RSS)','feed-tech.xml','Incidents at cloud and tech providers'],['National Cyber Threat Assessment 2027–2028','https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028','Cyber Centre'],['Threat notification service','https://www.cyber.gc.ca/en/tools-services/national-cyber-threat-notification-system','Cyber Centre, for organizations'],['Baseline controls for small organizations','https://www.cyber.gc.ca/en/guidance/baseline-cyber-security-controls-small-and-medium-organizations','Cyber Centre'],['Cyber Centre tools and services','https://www.cyber.gc.ca/en/tools-services','Includes Assemblyline malware analysis'],['National Vulnerability Database','https://nvd.nist.gov/','NIST'],['Exploit prediction scores (EPSS)','https://www.first.org/epss/','FIRST'],['ATT&CK','https://attack.mitre.org/','MITRE attacker techniques']],
  foot:'Independent project, not connected to any government or company shown. “Up” means a company reports no serious problem or its website answers. Checks are automatic and can be wrong or late, so confirm on the official page. In an emergency, call 911. Headlines: Global News. Quebec outages: Hydro-Québec (CC BY-NC 4.0). Map: Natural Earth.'},
 fr:{name:'Sentinelle boréale',title:'Sentinelle boréale | En panne? État des services au Canada',contactH:'Travaillez avec nous',contactP:'Collaboration, commandite, médias ou erreur à signaler. Le formulaire est hébergé par Google.',contactB:'Ouvrir le formulaire',tag:'Veille indépendante des services essentiels du Canada',other:'English',
  lv:{bad:'! Problème majeur',warn:'À surveiller',ok:'✓ Normal',unknown:'? Vérifications incomplètes'},
- good:'Aucun problème majeur trouvé',things:n=>n>1?n+' choses à savoir maintenant':'1 chose à savoir maintenant',unsure:'Nous n’avons pas pu tout vérifier',
+ good:'Aucune panne majeure trouvée',things:n=>n>1?n+' choses à savoir maintenant':'1 chose à savoir maintenant',unsure:'Nous n’avons pas pu tout vérifier',
  stale:'Nous avons du mal à actualiser la page. Nous y travaillons, et la page continue d’essayer. Les anciens résultats sont masqués : consultez les pages officielles pour l’instant.',late:'Nous avons du mal à actualiser la page. Nous y travaillons, et la page continue d’essayer. Les résultats affichés peuvent être périmés.',partial:'Certaines vérifications ont échoué. Nous les reprendrons à la prochaine mise à jour.',fail:'Impossible de charger l’état. Réessayez plus tard.',ago:n=>n<1?'Actualisé à l’instant':'Actualisé il y a '+(n<60?n+' min':Math.floor(n/60)+' h '+n%60+' min'),next:x=>'Prochaine mise à jour dans environ '+x,due:'Mise à jour imminente',trouble:'Mise à jour retardée',
  k:['services en marche','clients sans électricité (C.-B., Ontario, Québec, Nouvelle-Écosse)','messages fédéraux sur la cybersécurité, 45 derniers jours','incidents signalés, 14 derniers jours'],
- nav:[['board','Tableau d’état'],['m','Carte'],['exp','Cybermenaces'],['gov','Messages du gouvernement'],['inc','Incidents'],['act','Quoi faire'],['contact','Contact']],
+ nav:[['board','Tableau d’état'],['exp','Cyberveille'],['m','Carte'],['gov','Messages du gouvernement'],['inc','Incidents'],['act','Quoi faire'],['contact','Contact']],
  boardH:'Tableau d’état',boardP:'Chaque voyant est un service. Ouvrez un groupe ou cherchez un nom.',find:'Chercher : banque, ville, appli…',where:'Siège',loc:{'':'Partout',CA:'Canada',US:'États-Unis',X:'Autre'},from:{CA:'Canada',US:'États-Unis',AU:'Australie'},
  g:{cloud:'Infonuagique',work:'Outils de travail et IA',canada:'Techno canadienne',finance:'Banques et paiements',ict:'Téléphone et Internet',energy:'Énergie',government:'Gouvernement',transport:'Voyage et livraison',food:'Alimentation',health:'Santé',safety:'Sécurité publique',city:'Électricité, gaz, eau en ville'},
  s:{up:'En marche',problem:'Problème',down:'En panne',unknown:'Non vérifié'},upOf:(a,b)=>a+' sur '+b+' en marche',attn:'À surveiller',calm:'Rien n’est en panne en ce moment.',none:'Aucun service trouvé.',minor:'problème mineur',close:'Fermer',official:'Ouvrir la page officielle',dc:'Centres de données au Canada : ',reported:'Signalé par l’entreprise :',noRep:'L’entreprise ne signale aucun problème.',site:'Son site Web répond.',siteDown:'Son site Web ne répond plus à nos vérifications.',siteUnk:'Nous n’avons pas pu le joindre à la dernière vérification. Cela ne veut pas dire qu’il est en panne.',fixed:n=>n+(n>1?' problèmes réglés':' problème réglé')+' dans les 7 derniers jours',
@@ -33,8 +36,11 @@ fr:{name:'Sentinelle boréale',title:'Sentinelle boréale | En panne? État des 
  emH:'Alertes d’urgence au public',emNone:'✓ Aucune alerte active trouvée (hors météo).',emP:'Selon En Alerte, le système qui envoie les alertes aux téléphones, à la télé et à la radio. Les alertes météo sont exclues.',until:'Secteur : ',
  incH:'Incidents signalés',incP:'Manchettes sur les piratages et les pannes touchant des services essentiels, choisies automatiquement (en anglais). Une manchette n’est pas une confirmation.',noInc:'Rien de récent.',cant:'Impossible de charger cette source.',kinds:{cyber:'Cyber',power:'Électricité',gas:'Gaz',water:'Eau',telecom:'Télécom'},
  actH:'Quoi faire',acts:[['Se préparer à une perturbation','Gardez de l’eau, de la nourriture, une lampe de poche, une batterie chargée, un peu d’argent comptant et vos numéros importants sur papier.',['Liste du gouvernement','https://www.cyber.gc.ca/fr/orientation/preparation-perturbation-numerique-itsap10009'],['Préparez-vous','https://www.preparez-vous.gc.ca/']],['Victime d’une fraude','Cessez de répondre, appelez votre banque au numéro figurant sur votre carte, puis signalez la fraude.',['Signaler au Centre antifraude','https://antifraudcentre-centreantifraude.ca/report-signalez-fra.htm']],['Votre organisation a été piratée','Avisez votre équipe TI, conservez les preuves, puis signalez l’incident au Centre pour la cybersécurité et à la police.',['Signaler un incident (en anglais)','https://www.cyber.gc.ca/en/incident-management']],['Vous protéger dès aujourd’hui','Activez les mises à jour automatiques et la connexion en deux étapes, et sauvegardez l’essentiel.',['Pensez cybersécurité','https://www.pensezcybersecurite.gc.ca/fr']],['Odeur de gaz?','Sortez immédiatement. Appelez le 911 ou votre distributeur de l’extérieur.'],['Texto frauduleux?','Transférez-le au 7726, puis supprimez-le.']],
- expH:'Cybermenaces',expP:'Pour les équipes TI et de sécurité.',tabs:{alerts:'Alertes',kev:'Failles exploitées',res:'Fils et outils'},alertP:'Du Centre canadien pour la cybersécurité. Les plus récentes d’abord.',major:'Alerte grave.',majorDo:'Lisez-la et transmettez-la à votre équipe TI.',home:'Pour tout le monde.',homeDo:'Si vous utilisez ce produit, installez la dernière mise à jour.',it:'Pour les équipes TI.',itDo:'Si vous l’utilisez, lisez l’avis et faites la mise à jour. À la maison, il n’y a probablement rien à faire.',copy:'Copier pour publier',copied:'Copié',src:'Source : ',
- kevP:n=>'Failles utilisées par des pirates, selon la CISA (États-Unis, en anglais). '+n+(n>1?' ajouts':' ajout')+' dans les 7 derniers jours. Si vous utilisez l’un de ces produits, corrigez-le en premier.',ransom:'Utilisée par des rançongiciels',feed:'Copier le lien du fil',
+ expH:'Cyberveille',expP:'Les signaux publics de cyberattaques et les nouvelles failles, au même endroit. Choisissez un élément pour en savoir plus.',cyL:'État cyber : Canada',cyB:'Ouvrir la Cyberveille',
+  cy:{bad:'Cyberattaque signalée',warn:'Cyberattaques signalées récemment',alert:'Alerte cyber grave émise',off:'Pannes inhabituelles, cause inconnue',ok:'Aucune cyberattaque active signalée',unknown:'État cyber non disponible'},
+  cyP:{bad:'Signalée dans les 48 dernières heures. Consultez la source pour les détails.',warn:'Aucune nouvelle attaque signalée dans les 48 dernières heures. Derniers signalements (en anglais) :',alert:'Le Centre canadien pour la cybersécurité a émis une alerte grave dans les 7 derniers jours.',off:'Plusieurs services clés ne répondent plus. Il peut s’agir d’une panne, et non d’une attaque.',ok:'Selon les signalements publics. Beaucoup d’attaques ne sont jamais annoncées.',unknown:'Nous n’avons pas pu vérifier les signalements cette fois-ci.'},
+  sig:['attaques dans les nouvelles, 14 derniers jours','pages d’état mentionnant une attaque','alertes fédérales graves, 7 derniers jours','services clés en panne','failles nouvellement exploitées, 7 derniers jours'],chart:'Activité, 14 derniers jours',kd:{all:'Tout',attack:'Attaques signalées',alert:'Alertes officielles',flaw:'Failles exploitées',tools:'Fils et outils'},one:['Attaque signalée','Faille exploitée'],quick:'Copier',seek:'Chercher : produit, entreprise ou CVE',count:n=>n+(n>1?' événements':' événement'),cccs:'Centre canadien pour la cybersécurité',atkDo:'Il s’agit d’une nouvelle publiée par un média. Vérifiez auprès de l’organisation avant d’agir.',flawDo:'Des pirates utilisent cette faille. Si vous utilisez ce produit, mettez-le à jour en premier.',major:'Alerte grave.',majorDo:'Lisez-la et transmettez-la à votre équipe TI.',home:'Pour tout le monde.',homeDo:'Si vous utilisez ce produit, installez la dernière mise à jour.',it:'Pour les équipes TI.',itDo:'Si vous l’utilisez, lisez l’avis et faites la mise à jour. À la maison, il n’y a probablement rien à faire.',copy:'Copier pour publier',copied:'Copié',src:'Source : ',
+ ransom:'Utilisée par des rançongiciels',feed:'Copier le lien du fil',
  resP:'Ajoutez un fil à Teams, Slack ou Outlook pour recevoir les nouveautés.',res:[['Notre fil (RSS)','feed-fr.xml','Messages, alertes et incidents réunis'],['Fil technologique (RSS)','feed-tech.xml','Incidents des fournisseurs technologiques, en anglais'],['Évaluation des cybermenaces nationales 2027-2028 (en anglais)','https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028','Centre pour la cybersécurité'],['Outils et services','https://www.cyber.gc.ca/fr/outils-services','Centre pour la cybersécurité'],['Orientation','https://www.cyber.gc.ca/fr/orientation','Centre pour la cybersécurité'],['National Vulnerability Database','https://nvd.nist.gov/','NIST (en anglais)'],['EPSS','https://www.first.org/epss/','Probabilité d’exploitation, FIRST (en anglais)'],['ATT&CK','https://attack.mitre.org/','Techniques d’attaque, MITRE (en anglais)']],
  foot:'Projet indépendant, sans lien avec les gouvernements ou entreprises affichés. « En marche » : l’entreprise ne signale aucun problème grave ou son site répond. Les vérifications sont automatiques et peuvent être erronées ou tardives : confirmez sur la page officielle. En cas d’urgence, appelez le 911. Manchettes : Global News. Pannes au Québec : Hydro-Québec (CC BY-NC 4.0). Carte : Natural Earth.'}};
 const PV={BC:['British Columbia','Colombie-Britannique'],AB:['Alberta','Alberta'],SK:['Saskatchewan','Saskatchewan'],MB:['Manitoba','Manitoba'],ON:['Ontario','Ontario'],QC:['Quebec','Québec'],NB:['New Brunswick','Nouveau-Brunswick'],NS:['Nova Scotia','Nouvelle-Écosse'],PE:['Prince Edward Island','Île-du-Prince-Édouard'],NL:['Newfoundland and Labrador','Terre-Neuve-et-Labrador'],YT:['Yukon','Yukon'],NT:['Northwest Territories','Territoires du Nord-Ouest'],NU:['Nunavut','Nunavut']};
@@ -136,21 +142,64 @@ function drawMap(){
  $('panel').replaceChildren(...box);$('panel').scrollTop=0;
 }
 
-// ---- Cyber threats: three tabs of cards.
-let tab='alerts',allCards=false;
+// ---- Cyber Watch. Nobody can see every attack, so this only reads public signals:
+// news of attacks, status pages that name one, serious federal alerts, and key services going down.
+const NAMED=/\b(ddos|denial.of.service|cyber.?attacks?|cyber.?security incident|ransomware|unauthori[sz]ed access)\b/i;
+// Headlines about the aftermath of an older attack do not mean a new one.
+const AFTER=/\b(contacted|settle\w*|arrest\w*|charged|sentenced|recover\w*|review|weeks after|months after|years? after|notif\w*|investigat\w*|made contact)\b/i;
+function cyber(){
+ const I=Object.keys(data.services),old=stale(),nw=(data.incidents||[]).filter(i=>i.kind=='cyber'),hot=nw.filter(i=>since(i.date,48)&&!AFTER.test(i.title));
+ const named=old?[]:I.filter(i=>(sv(i).notes||[]).some(n=>NAMED.test(n))),al=(data.alerts[lang]||[]).filter(a=>a.major&&since(a.date,168)),off=old?[]:I.filter(i=>['government','finance','ict','energy'].includes(sv(i).group)&&st(i)=='down');
+ const why=hot.length||named.length?'bad':nw.length?'warn':al.length?'alert':off.length>2?'off':data.incidents?'ok':'unknown';
+ const show=[...named.map(i=>[nm(i)+': '+own(sv(i).notes.find(n=>NAMED.test(n))),sv(i).url]),...(hot.length?hot:nw).map(i=>[i.title+' ('+i.by+', '+day(i.date)+')',i.link]),...al.map(a=>[a.title,a.link])];
+ return{why:old?'unknown':why,nw,named,al,off,show:old?[]:show.slice(0,2)};
+}
+function drawCyber(){
+ const t=T[lang],c=cyber(),lv={alert:'warn',off:'warn'}[c.why]||c.why,key=lang+c.why+c.show;
+ if($('cyber').dataset.key==key)return;$('cyber').dataset.key=key;$('cyber').className='cy '+lv;
+ $('cyber').replaceChildren(el('div','ct',el('span','cl',t.cyL),el('strong','ch',t.cy[c.why]),el('p','',t.cyP[c.why]),...(c.show.length?[el('ul','',...c.show.map(([x,u])=>el('li','',link(x,u))))]:[])),link(t.cyB,'#exp'));
+}
+let kind='all',onDay='',seek='',allRows=false;
+const KIND={attack:'#f0554a',alert:'#4a8cf0',flaw:'#1fa38a'};
+const dayKey=d=>d.length==10?d:new Date(d).toLocaleDateString('en-CA');
 const copyBtn=(label,text)=>{const b=btn('mc',async()=>{try{await navigator.clipboard.writeText(text);b.textContent=T[lang].copied;setTimeout(()=>b.textContent=label,2000)}catch{prompt(label,text)}},label);return b};
+function events(){
+ const t=T[lang];
+ return[...(data.incidents||[]).filter(i=>i.kind=='cyber').map(i=>({k:'attack',name:i.title,date:i.date,by:i.by,link:i.link,tag:t.one[0],act:t.atkDo})),
+  ...(data.alerts[lang]||[]).map(a=>{const m=a.major?'major':a.home?'home':'it';return{k:'alert',name:a.title.replace(/ security advisory(?= \()|^Bulletin de sécurité (?:de |d’)?/i,''),full:a.title,date:a.date||'',by:t.cccs,link:a.link,tag:t[m].replace(/\.$/,''),hot:a.major,act:t[m+'Do']}}),
+  ...(data.exploited?.items||[]).map(x=>({k:'flaw',name:x.product.replace(/^(\S+) \1\b/,'$1'),id:x.cve,date:x.added,by:'CISA',link:'https://nvd.nist.gov/vuln/detail/'+x.cve,tag:x.ransomware?t.ransom:t.one[1],hot:x.ransomware,more:x.what,act:t.flawDo}))].filter(e=>e.date).sort((a,b)=>dayKey(b.date).localeCompare(dayKey(a.date))||Object.keys(KIND).indexOf(a.k)-Object.keys(KIND).indexOf(b.k));
+}
+const sq=k=>{const e=el('i','sq');e.style.background=KIND[k];e.setAttribute('aria-hidden','true');return e};
+const post=e=>[(e.full||e.name)+(e.id?' ('+e.id+')':''),e.act,T[lang].src+e.link].join('\n\n');
+function showEvent(e){
+ const t=T[lang],d=$('detail'),name=e.full||e.name;
+ d.replaceChildren(el('div','dh',el('h3','',name)),el('p','',sq(e.k),e.tag+' · '+day(e.date)+' · '+e.by),...(e.id?[el('p','',e.id)]:[]),...(e.more?[el('p','',e.more)]:[]),el('p','',e.act),
+  el('div','df',link(t.official,e.link),copyBtn(t.copy,post(e)),btn('',()=>d.close(),t.close)));
+ d.setAttribute('aria-label',name);d.showModal();
+}
 function drawExp(){
- const t=T[lang],al=data.alerts[lang],k=data.exploited,card=(top,h,p,...foot)=>el('li','ec',el('div','et',...top),el('h3','',h),el('p','',p),el('div','ef',...foot));
- const sets={
-  alerts:[t.alertP,al&&al.map(a=>{const m=a.major?'major':a.home?'home':'it',id=/\s*\((A[VL]\d\d-\d+)\)/.exec(a.title),name=a.title.replace(id?.[0]||'','').replace(/ security advisory$|^Bulletin de sécurité (?:de |d’)?/i,'');
-   return card([el('span','b '+{major:'down',home:'problem',it:''}[m],t[m].replace(/\.$/,'')),el('small','',a.date?day(a.date):'')],link(name,a.link),t[m+'Do'],el('small','',id?.[1]||''),copyBtn(t.copy,[a.title,t[m]+' '+t[m+'Do'],t.src+a.link].join('\n\n')))})],
-  kev:[k?t.kevP(k.week):'',k&&k.items.map(x=>card([...(x.ransomware?[el('span','b down',t.ransom)]:[]),el('small','',day(x.added))],x.product.replace(/^(\S+) \1\b/,'$1'),x.what.replace(/ Vulnerability$/,''),link(x.cve,'https://nvd.nist.gov/vuln/detail/'+x.cve)))],
-  res:[t.resP,t.res.map(([a,u,p])=>card([],link(a,u),p,...(u.startsWith('feed-')?[copyBtn(t.feed,new URL(u,location.href).href)]:[])))]};
- $('tabs').setAttribute('aria-label',t.expH);
- $('tabs').replaceChildren(...Object.keys(sets).map(i=>{const b=btn('',()=>{tab=i;allCards=false;drawExp();$('tabs').querySelector('[aria-pressed=true]').focus()},t.tabs[i]);b.setAttribute('aria-pressed',i==tab);return b}));
- const [say,l]=sets[tab],n=innerWidth>640?8:4,cut=l&&l.length>n+1&&!allCards;
- $('expSay').textContent=say;$('ecards').replaceChildren(...(l?cut?l.slice(0,n):l:[el('li','',t.cant)]));
- $('expMore').hidden=!l||l.length<=n+1;$('expMore').textContent=cut?t.more:t.less;
+ const t=T[lang],c=cyber(),all=events(),go=k=>()=>{kind=k;onDay='';seek=$('seek').value='';allRows=false;drawExp();$('log').scrollIntoView({block:'center'})};
+ const sig=(n,s,label,f)=>btn('sig',f,el('span','sn',light(s),String(n)),el('span','',label)),q=data.incidents?c.nw.length:'?';
+ $('sigs').replaceChildren(sig(q,c.why=='bad'?'down':c.nw.length?'problem':data.incidents?'up':'unknown',t.sig[0],go('attack')),
+  sig(stale()?'?':c.named.length,stale()?'unknown':c.named.length?'down':'up',t.sig[1],()=>c.named.length?detail(c.named[0]):$('board').scrollIntoView()),
+  sig(data.alerts[lang]?c.al.length:'?',!data.alerts[lang]?'unknown':c.al.length?'problem':'up',t.sig[2],go('alert')),
+  sig(stale()?'?':c.off.length,stale()?'unknown':c.off.length>2?'down':c.off.length?'problem':'up',t.sig[3],()=>$('board').scrollIntoView()),
+  sig(data.exploited?data.exploited.week:'?',!data.exploited?'unknown':data.exploited.week?'problem':'up',t.sig[4],go('flaw')));
+ // Fourteen days of activity. Each day is a button that filters the log.
+ const days=Array.from({length:14},(_,i)=>dayKey(new Date(Date.now()-(13-i)*864e5).toISOString())),by=days.map(d=>Object.keys(KIND).map(k=>all.filter(e=>e.k==k&&dayKey(e.date)==d).length)),top=Math.max(4,...by.map(n=>n[0]+n[1]+n[2]));
+ $('days').setAttribute('aria-label',t.chart);
+ $('days').replaceChildren(...days.map((d,i)=>{const say=day(d)+': '+Object.keys(KIND).map((k,j)=>by[i][j]+' '+t.kd[k].toLowerCase()).join(', '),bar=el('span','bar',...Object.keys(KIND).flatMap((k,j)=>{if(!by[i][j])return[];const e=el('i');e.style.background=KIND[k];e.style.height=by[i][j]/top*100+'%';return[e]})),
+  b=btn('day',()=>{onDay=onDay==d?'':d;if(kind=='tools')kind='all';allRows=false;drawExp();$('days').children[i].focus()},bar,el('span','dl',String(+d.slice(8))));b.title=say;b.setAttribute('aria-label',say);b.setAttribute('aria-pressed',onDay==d);return b}));
+ $('kinds').setAttribute('aria-label',t.expH);
+ $('kinds').replaceChildren(...['all','attack','alert','flaw','tools'].map((k,i)=>{const b=btn('chip',()=>{kind=k;allRows=false;if(k=='tools')onDay='';drawExp();$('kinds').children[i].focus()},...(KIND[k]?[sq(k)]:[]),t.kd[k]);b.setAttribute('aria-pressed',kind==k);return b}));
+ $('seek').placeholder=t.seek;$('seek').setAttribute('aria-label',t.seek);$('seek').hidden=kind=='tools';
+ if(kind=='tools'){
+  $('logSay').textContent=t.resP;$('log').className='tools2';$('logMore').hidden=true;
+  $('log').replaceChildren(...t.res.map(([a,u,p])=>el('li','ec',el('h3','',link(a,u)),el('p','',p),...(u.startsWith('feed-')?[copyBtn(t.feed,new URL(u,location.href).href)]:[]))));return}
+ const w=flat(seek.trim()),l=all.filter(e=>(kind=='all'||e.k==kind)&&(!onDay||dayKey(e.date)==onDay)&&(!w||flat([e.name,e.id,e.full,e.more,e.tag].join(' ')).includes(w))),n=8,cut=l.length>n+1&&!allRows;
+ $('logSay').textContent=t.count(l.length)+(onDay?' · '+day(onDay):'');$('log').className='';
+ $('log').replaceChildren(...(cut?l.slice(0,n):l).map(e=>{const c=copyBtn(t.quick,post(e));c.setAttribute('aria-label',t.quick+': '+e.name);return el('li','er',btn('ev',()=>showEvent(e),el('span','ed',new Date(e.date.length==10?e.date+'T12:00':e.date).toLocaleDateString(loc(),{month:'short',day:'numeric'})),el('span','et'+(e.hot?' hot':''),sq(e.k),e.tag),el('span','en',e.name,...(e.id?[el('small','',e.id)]:[]))),c)}));
+ $('logMore').hidden=l.length<=n+1;$('logMore').textContent=cut?t.more:t.less;
 }
 
 // ---- Everything else
@@ -167,11 +216,11 @@ function draw(){
  const I=Object.keys(data.services),off=data.official[lang],em=stale()?null:data.emergency[lang],al=data.alerts[lang],inc=data.incidents;
  const lead=b=>stale()?[]:I.filter(i=>sv(i).lead&&sv(i).lead.bad==b).slice(0,5).map(i=>[nm(i)+col+(sv(i).lead.text?own(sv(i).lead.text):t.s.down),sv(i).url]);
  const bad=[...lead(true),...Object.keys(MAJOR).filter(k=>pw(k)>=MAJOR[k]).map(k=>[pn(k)+col+t.out(num(pw(k))),OUT[k]]),...(em||[]).filter(a=>a.severe).map(a=>[a.title+(a.area?' ('+a.area+')':''),'https://www.alertready.ca/']),...(al||[]).filter(a=>a.major&&since(a.date,168)).slice(0,2).map(a=>[a.title,a.link])];
- const watch=[...lead(false),...(off||[]).filter(a=>a.pin&&since(a.date,720)).map(a=>[a.by+col+a.title,a.link]),...(inc||[]).filter(a=>since(a.date,a.kind=='cyber'?168:24)).slice(0,3).map(a=>[a.by+col+a.title,a.link])];
+ const watch=[...lead(false),...(off||[]).filter(a=>a.pin&&since(a.date,720)).map(a=>[a.by+col+a.title,a.link]),...(inc||[]).filter(a=>a.kind!='cyber'&&since(a.date,24)).slice(0,3).map(a=>[a.by+col+a.title,a.link])];
  const miss=stale()||data.partial,lv=bad.length?'bad':watch.length?'warn':miss?'unknown':'ok',n=bad.length+watch.length;
  $('level').className='pill '+lv;$('level').textContent=t.lv[lv];$('head').textContent=n?t.things(n):miss?t.unsure:t.good;
  $('top').replaceChildren(...bad.map(([x,u])=>el('li','',el('b','','! '),link(x,u))),...watch.map(([x,u])=>el('li','',link(x,u))));
- tick();
+ tick();drawCyber();
  const p=Object.keys(MAJOR).map(pw),q='?';
  $('kpi').replaceChildren(...[[stale()?q:I.filter(i=>st(i)=='up').length+' / '+I.length,'#board'],[p.includes(null)?q:num(p.reduce((a,b)=>a+b,0)),'#m'],[off?off.length:q,'#gov'],[inc?inc.length:q,'#inc']].map(([v,u],i)=>{const a=link('',u);a.append(el('b','',String(v)),el('span','',t.k[i]));return a}));
  drawBoard();drawMap();drawExp();
@@ -191,10 +240,10 @@ function tick(){
  // Once an update is due, look for it twice a minute while the page is on screen.
  if(left<=0&&!document.hidden&&Date.now()-asking>3e4)refresh();
 }
-let wide=innerWidth;addEventListener('resize',()=>{if(data&&innerWidth!=wide){wide=innerWidth;drawBoard();drawMap();drawExp()}});
+let wide=innerWidth;addEventListener('resize',()=>{if(data&&innerWidth!=wide){wide=innerWidth;drawBoard();drawMap()}});
 $('find').oninput=e=>{query=e.target.value;if(data)drawBoard()};
 $('detail').onclick=e=>{if(e.target==$('detail'))$('detail').close()};
-$('expMore').onclick=()=>{allCards=!allCards;drawExp()};
+$('logMore').onclick=()=>{allRows=!allRows;drawExp()};$('seek').oninput=e=>{seek=e.target.value;allRows=false;if(data)drawExp()};
 $('prov').onchange=e=>pick(e.target.value);$('all').onclick=()=>pick('');$('south').onclick=()=>{south=!south;drawMap()};
 $('lang').onclick=()=>{lang=lang=='en'?'fr':'en';store.lang=lang;history.replaceState(null,'',lang=='fr'?'?lang=fr':location.pathname);draw()};
 const load=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};

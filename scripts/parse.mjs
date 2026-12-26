@@ -59,8 +59,8 @@ const MAJOR = /\bAL\d\d-\d+/;
 export function alerts(xml) {
   const items = feed(xml).filter(i => i.title && /^https:\/\/(www\.)?cyber\.gc\.ca\//.test(i.link));
   if (!items.length) throw new Error('no alerts in feed');
-  return items.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).filter((i, n) => n < 8 || (MAJOR.test(i.title) && Date.now() - Date.parse(i.date) < 30 * 864e5))
-    .sort((a, b) => MAJOR.test(b.title) - MAJOR.test(a.title)).slice(0, 10)
+  return items.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).filter((i, n) => n < 8 || Date.now() - Date.parse(i.date) < (MAJOR.test(i.title) ? 30 : 14) * 864e5)
+    .sort((a, b) => MAJOR.test(b.title) - MAJOR.test(a.title)).slice(0, 60)
     .map(({ title, link, date }) => ({ title, link, date })).map(i => ({ ...i, home: HOME.test(i.title) && !NOT_HOME.test(i.title), major: MAJOR.test(i.title) }));
 }
 
@@ -133,7 +133,7 @@ export function exploited(text, now = Date.now()) {
   if (!j.vulnerabilities?.length) throw new Error('unexpected CISA format');
   const v = j.vulnerabilities.filter(x => /^CVE-\d{4}-\d+$/.test(x.cveID)).sort((a, b) => b.dateAdded.localeCompare(a.dateAdded));
   return { week: v.filter(x => now - Date.parse(x.dateAdded) < 7 * 864e5).length, total: v.length,
-    items: v.slice(0, 10).map(x => ({ cve: x.cveID, product: `${x.vendorProject} ${x.product}`, what: x.vulnerabilityName, added: x.dateAdded, ransomware: x.knownRansomwareCampaignUse === 'Known' })) };
+    items: v.filter((x, n) => n < 10 || now - Date.parse(x.dateAdded) < 14 * 864e5).slice(0, 100).map(x => ({ cve: x.cveID, product: `${x.vendorProject} ${x.product}`, what: x.vulnerabilityName, added: x.dateAdded, ransomware: x.knownRansomwareCampaignUse === 'Known' })) };
 }
 
 // Which provinces a headline names, so it can be shown on the map.
