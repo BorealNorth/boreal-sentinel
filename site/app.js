@@ -2,7 +2,7 @@
 const T={en:{name:'Boreal Sentinel',title:'Boreal Sentinel | Is it down? Canadian service status',contact:'Report a mistake or suggest a service',contactNote:' (free GitHub account needed)',tag:'Independent watch on Canada’s critical services',other:'Français',
  lv:{bad:'! Major problem',warn:'Worth watching',ok:'✓ Normal',unknown:'? Some checks failed'},
  good:'No major problems found',things:n=>n>1?n+' things to know right now':'1 thing to know right now',unsure:'We could not check everything',
- stale:'This page has not refreshed recently, so old results are hidden.',fail:'Status could not be loaded. Please try again later.',checked:'Last checked ',
+ stale:'We are having trouble updating. We are working on it, and this page keeps trying. Old results are hidden, so please use the official pages for now.',late:'We are having trouble updating. We are working on it, and this page keeps trying. What you see may be out of date.',partial:'Some checks did not work this time. We will try them again at the next update.',fail:'Status could not be loaded. Please try again later.',ago:n=>n<1?'Updated just now':'Updated '+(n<60?n+' min':Math.floor(n/60)+' h '+n%60+' min')+' ago',next:x=>'Next update in about '+x,due:'Next update due any moment',trouble:'Update delayed',
  k:['services up','customers without power (BC, Ontario, Quebec, Nova Scotia)','federal cyber messages, last 45 days','reported incidents, last 14 days'],
  nav:[['board','Status board'],['m','Map'],['gov','Government messages'],['inc','Incidents'],['act','What to do'],['exp','For cyber experts']],
  boardH:'Status board',boardP:'Every light is a service. Open a group, or search for a name.',find:'Search: bank, airline, city, app…',where:'Based in',loc:{'':'Everywhere',CA:'Canada',US:'USA',X:'Other'},from:{CA:'Canada',US:'USA',AU:'Australia'},
@@ -21,7 +21,7 @@ const T={en:{name:'Boreal Sentinel',title:'Boreal Sentinel | Is it down? Canadia
 fr:{name:'Sentinelle boréale',title:'Sentinelle boréale | En panne? État des services au Canada',contact:'Signaler une erreur ou proposer un service',contactNote:' (compte GitHub gratuit requis)',tag:'Veille indépendante des services essentiels du Canada',other:'English',
  lv:{bad:'! Problème majeur',warn:'À surveiller',ok:'✓ Normal',unknown:'? Vérifications incomplètes'},
  good:'Aucun problème majeur trouvé',things:n=>n>1?n+' choses à savoir maintenant':'1 chose à savoir maintenant',unsure:'Nous n’avons pas pu tout vérifier',
- stale:'Cette page n’a pas été actualisée récemment : les anciens résultats sont masqués.',fail:'Impossible de charger l’état. Réessayez plus tard.',checked:'Dernière vérification : ',
+ stale:'Nous avons du mal à actualiser la page. Nous y travaillons, et la page continue d’essayer. Les anciens résultats sont masqués : consultez les pages officielles pour l’instant.',late:'Nous avons du mal à actualiser la page. Nous y travaillons, et la page continue d’essayer. Les résultats affichés peuvent être périmés.',partial:'Certaines vérifications ont échoué. Nous les reprendrons à la prochaine mise à jour.',fail:'Impossible de charger l’état. Réessayez plus tard.',ago:n=>n<1?'Actualisé à l’instant':'Actualisé il y a '+(n<60?n+' min':Math.floor(n/60)+' h '+n%60+' min'),next:x=>'Prochaine mise à jour dans environ '+x,due:'Mise à jour imminente',trouble:'Mise à jour retardée',
  k:['services en marche','clients sans électricité (C.-B., Ontario, Québec, Nouvelle-Écosse)','messages fédéraux sur la cybersécurité, 45 derniers jours','incidents signalés, 14 derniers jours'],
  nav:[['board','Tableau d’état'],['m','Carte'],['gov','Messages du gouvernement'],['inc','Incidents'],['act','Quoi faire'],['exp','Pour les experts']],
  boardH:'Tableau d’état',boardP:'Chaque voyant est un service. Ouvrez un groupe ou cherchez un nom.',find:'Chercher : banque, ville, appli…',where:'Siège',loc:{'':'Partout',CA:'Canada',US:'États-Unis',X:'Autre'},from:{CA:'Canada',US:'États-Unis',AU:'Australie'},
@@ -151,7 +151,7 @@ function draw(){
  const miss=stale()||data.partial,lv=bad.length?'bad':watch.length?'warn':miss?'unknown':'ok',n=bad.length+watch.length;
  $('level').className='pill '+lv;$('level').textContent=t.lv[lv];$('head').textContent=n?t.things(n):miss?t.unsure:t.good;
  $('top').replaceChildren(...bad.map(([x,u])=>el('li','',el('b','','! '),link(x,u))),...watch.map(([x,u])=>el('li','',link(x,u))));
- $('when').textContent=t.checked+new Date(data.updated).toLocaleString(loc(),{dateStyle:'long',timeStyle:'short'});$('notice').hidden=!stale();$('notice').textContent=t.stale;
+ tick();
  const p=Object.keys(MAJOR).map(pw),q='?';
  $('kpi').replaceChildren(...[[stale()?q:I.filter(i=>st(i)=='up').length+' / '+I.length,'#board'],[p.includes(null)?q:num(p.reduce((a,b)=>a+b,0)),'#m'],[off?off.length:q,'#gov'],[inc?inc.length:q,'#inc']].map(([v,u],i)=>{const a=link('',u);a.append(el('b','',String(v)),el('span','',t.k[i]));return a}));
  drawBoard();drawMap();
@@ -164,11 +164,29 @@ function draw(){
  const tr=(c,...x)=>el('tr','',...x.map(v=>el(c,'',v))),k=data.exploited;$('kevH').textContent=t.kevH;
  $('kev').replaceChildren(...(k?[el('thead','',tr('th',...t.kevC)),el('tbody','',...k.items.map(x=>tr('td',link(x.cve,'https://nvd.nist.gov/vuln/detail/'+x.cve),x.product,day(x.added),x.ransomware?t.yes:t.no)))]:[el('tbody','',tr('td',t.cant))]));
 }
+// ---- Countdown. Updates come about every 30 minutes; after 75 without one we say so.
+const EVERY=30*6e4,LATE=75*6e4;let asking=0;
+function tick(){
+ if(!data)return;
+ const t=T[lang],age=Math.max(0,Date.now()-new Date(data.updated)),left=Math.ceil((EVERY-age)/1000),late=age>LATE,note=stale()?t.stale:late?t.late:data.partial?t.partial:'';
+ $('dot').className=late?'bad':left>0?'ok':'due';$('ago').textContent=t.ago(Math.floor(age/6e4));$('ago').title=new Date(data.updated).toLocaleString(loc(),{dateStyle:'long',timeStyle:'short'});
+ $('next').textContent=late?t.trouble:left>0?t.next(Math.floor(left/60)+':'+String(left%60).padStart(2,'0')):t.due;
+ if($('notice').textContent!=note){$('notice').textContent=note;$('notice').hidden=!note}
+ // Once an update is due, look for it every minute while the page is on screen.
+ if(left<=0&&!document.hidden&&Date.now()-asking>6e4)refresh();
+}
 let wide=innerWidth;addEventListener('resize',()=>{if(data&&innerWidth!=wide){wide=innerWidth;drawBoard();drawMap()}});
 $('find').oninput=e=>{query=e.target.value;if(data)drawBoard()};
 $('detail').onclick=e=>{if(e.target==$('detail'))$('detail').close()};
 $('prov').onchange=e=>pick(e.target.value);$('all').onclick=()=>pick('');$('south').onclick=()=>{south=!south;drawMap()};
 $('lang').onclick=()=>{lang=lang=='en'?'fr':'en';store.lang=lang;history.replaceState(null,'',lang=='fr'?'?lang=fr':location.pathname);draw()};
 const load=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};
-async function refresh(){try{data=await load('data.json')}catch{failed=true}if(!geo)try{geo=await load('map.json')}catch{}if(!$('detail').open)draw()}
-draw();refresh();setInterval(refresh,6e5);
+async function refresh(){
+ asking=Date.now();if($('detail').open)return;
+ const had=data?.updated,map=geo;
+ try{data=await load('data.json')}catch{failed=true}
+ if(!geo)try{geo=await load('map.json')}catch{}
+ // Redraw only when something changed, so nobody loses their place.
+ if(!data||data.updated!=had||geo!=map||stale())draw();
+}
+draw();refresh();setInterval(tick,1000);

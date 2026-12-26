@@ -1,7 +1,8 @@
 name: Refresh and publish
 on:
   push: { branches: [main] }
-  schedule: [{ cron: '7,37 * * * *' }]
+  # GitHub often starts these late or skips some, so we ask four times an hour to get about two.
+  schedule: [{ cron: '7,22,37,52 * * * *' }]
   workflow_dispatch:
 # Nothing is allowed by default; each job asks for only what it needs.
 permissions: {}

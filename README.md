@@ -6,11 +6,11 @@ Independent watch on Canada's critical services: reported cyber incidents, power
 1. **Settings > Pages > Source: GitHub Actions**.
 2. **Actions > Refresh and publish > Run workflow**.
 
-It then refreshes about every 30 minutes. GitHub can pause scheduled jobs after
+It then refreshes about every 30 minutes. The page counts down to the next update and says so when one is late (`EVERY` and `LATE` in `site/app.js`). GitHub can pause scheduled jobs after
 60 days without repository activity; re-enable it in the Actions tab.
 
 ## How it works
-A scheduled job reads official feeds and checks websites, then publishes static files. There is no server, login, database, cookie or tracking.
+A scheduled job (requested four times an hour; GitHub usually runs fewer) reads official feeds and checks websites, then publishes static files. There is no server, login, database, cookie or tracking.
 - `scripts/places.mjs`: services, cities and providers. `scripts/tech.mjs` and `scripts/parse.mjs`: how each feed is read.
 - `site/`: the page. `data.json` and the feeds are generated on each run.
 
