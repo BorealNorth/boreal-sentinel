@@ -1,0 +1,102 @@
+// Pure functions: raw feed text in, simple objects out. They throw when a feed
+// is not what we expect, so a broken source shows "could not check", never "OK".
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const decode = s => s
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+  .replace(/&(amp|lt|gt|quot|apos|nbsp);/g, (_, n) => ENT[n]);
+export const plain = s => decode(decode(String(s ?? '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')).replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+const tag = (x, names) => {
+  for (const n of names) {
+    const m = x.match(new RegExp(`<${n}(?:\\s[^>]*)?>([\\s\\S]*?)</${n}>`, 'i'));
+    if (m) return plain(m[1]);
+  }
+  return '';
+};
+const iso = s => { const d = new Date(s); return isNaN(d) ? null : d.toISOString(); };
+
+export function feed(xml) {
+  if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(xml)) throw new Error('not an RSS or Atom feed');
+  return [...xml.matchAll(/<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi)].map(([, , x]) => ({
+    title: tag(x, ['title']),
+    link: decode(x.match(/<link\s[^>]*href=["']([^"']+)/i)?.[1] ?? '') || tag(x, ['link']),
+    text: tag(x, ['description']),
+    date: iso(tag(x, ['pubDate', 'published', 'updated', 'dc:date'])),
+  }));
+}
+
+export function azure(xml) {
+  return feed(xml).filter(i => !/\b(resolved|mitigated)\b/i.test(i.title)).map(i => ({ text: i.title, canada: true }));
+}
+
+// us-east-1 is counted because many apps used in Canada run there.
+const AWS_REGIONS = /^(ca-central-1|ca-west-1|us-east-1|global)$/;
+export function aws(bytes) {
+  const b = new Uint8Array(bytes);
+  const enc = b[0] === 0xfe && b[1] === 0xff ? 'utf-16be' : b[0] === 0xff && b[1] === 0xfe ? 'utf-16le' : 'utf-8';
+  const list = JSON.parse(new TextDecoder(enc).decode(b));
+  if (!Array.isArray(list)) throw new Error('unexpected AWS format');
+  return list.filter(e => String(e.status) !== '0').map(e => {
+    const region = String(e.arn ?? '').split(':')[3] || 'global';
+    return { text: plain([e.service_name, e.region_name, e.summary].filter(Boolean).join(' – ')), canada: AWS_REGIONS.test(region) };
+  });
+}
+
+export function gcp(text) {
+  const list = JSON.parse(text);
+  if (!Array.isArray(list)) throw new Error('unexpected Google Cloud format');
+  return list.filter(i => !i.end).map(i => {
+    const where = (i.currently_affected_locations ?? []).map(l => l.id);
+    return { text: plain(i.external_desc).slice(0, 200), canada: !where.length || where.some(id => /^(northamerica-northeast[12]|global)$/.test(id)) };
+  });
+}
+
+// Products ordinary people have at home. Everything else is labelled "for IT teams".
+const HOME = /\b(microsoft|windows|apple|ios|iphone|android|google|chrome|mozilla|firefox|adobe|samsung|whatsapp|zoom|teamviewer)\b/i;
+const NOT_HOME = /\b(cloud|server|sharepoint|exchange|azure|sql)\b/i;
+// CCCS numbers its serious alerts AL26-001; routine advisories are AV26-001.
+const MAJOR = /\bAL\d\d-\d+/;
+export function alerts(xml) {
+  const items = feed(xml).filter(i => i.title && /^https:\/\/(www\.)?cyber\.gc\.ca\//.test(i.link));
+  if (!items.length) throw new Error('no alerts in feed');
+  return items.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')).filter((i, n) => n < 8 || (MAJOR.test(i.title) && Date.now() - Date.parse(i.date) < 30 * 864e5))
+    .sort((a, b) => MAJOR.test(b.title) - MAJOR.test(a.title)).slice(0, 10)
+    .map(({ title, link, date }) => ({ title, link, date })).map(i => ({ ...i, home: HOME.test(i.title) && !NOT_HOME.test(i.title), major: MAJOR.test(i.title) }));
+}
+
+// News headlines about Canadian critical services. A headline is a report, not a
+// confirmed status, so the site always shows it with its source and date.
+const SECTOR = /\b(hydro|power|electric\w*|grid|gas|pipelines?|energy|water|wastewater|hospitals?|health|blood services|government|federal|province|provincial|city|municipal\w*|ministry|police|banks?|interac|rogers|bell|telus|telecom\w*|airports?|rail|critical infrastructure|SIN)\b/i;
+const HACK = /\b(breach\w*|hack(ed|s)?|cyber-? ?attacks?|cyber-? ?security (breach|incident)|ransomware|accessed|stolen|compromised)\b/i;
+const OUT = /\b(outages?|without (power|gas|water|internet|service)|no (water|power|gas|heat)|out of service|boil[- ]water|water advisory|gas leak|main break|disrupt\w*|rupture)\b/i;
+const TALK = /\?|\b(how|why|what|lawsuits?|class action|experts?|opinion|analysis|timeline|poll|lifted|has ended|ended|restored|flowing again|now fixed|so far in|blames?|blaming|accuses|surprised|cash|warnings?|still possible|ambivalent)\b/i;
+export function news(xml, kind, now = Date.now()) {
+  const days = kind === 'cyber' ? 14 : 5;
+  return feed(xml).filter(i => i.date && now - Date.parse(i.date) < days * 864e5 && /^https:\/\/globalnews\.ca\//.test(i.link)
+    && !TALK.test(i.title) && (kind === 'cyber' ? HACK.test(i.title) && SECTOR.test(`${i.title} ${i.text}`) : OUT.test(i.title)))
+    .map(({ title, link, date }) => ({ title, link, date, kind }));
+}
+
+// CCCS statements, plus its public guide to digital disruptions, which stays pinned.
+export function official(xml, now = Date.now()) {
+  const all = feed(xml);
+  if (!all.length) throw new Error('no CCCS news in feed');
+  return all.filter(i => i.title && i.date && /^https:\/\/(www\.)?cyber\.gc\.ca\/(en|fr)\//.test(i.link) && now - Date.parse(i.date) < 45 * 864e5
+    && !/\bG7\b/.test(i.title) && /\/(news-events|nouvelles-evenements)\/|itsap10009/.test(i.link))
+    .map(({ title, link, date }) => ({ title, link, date, pin: link.includes('itsap10009') }))
+    .sort((a, b) => b.pin - a.pin || b.date.localeCompare(a.date)).slice(0, 4);
+}
+
+// A website is "down" only if it answered within the last day and has now failed two
+// checks in a row. One that never answers us probably just blocks robots.
+export function siteState(answered, before, now = Date.now()) {
+  if (answered) return { state: 'ok', lastOk: new Date(now).toISOString(), fails: 0 };
+  const lastOk = before?.lastOk ?? null, fails = (before?.fails ?? 0) + 1;
+  return { state: lastOk && now - Date.parse(lastOk) < 864e5 && fails >= 2 ? 'down' : 'unknown', lastOk, fails };
+}
+
+// Customers without power, from the files behind each utility's public outage map.
+const count = n => { if (!Number.isInteger(n) || n < 0) throw new Error('unexpected outage format'); return n; };
+export const powerBC = t => count(JSON.parse(t).reduce((s, o) => s + o.numCustomersOut, 0));
+export const powerQC = t => count(JSON.parse(t).pannes.reduce((s, o) => s + o[0], 0));
+export const powerNS = t => count(JSON.parse(t).summaryFileData.total_cust_a.val);
