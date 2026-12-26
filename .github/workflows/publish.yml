@@ -1,12 +1,11 @@
 name: Refresh and publish
 on:
   push: { branches: [main] }
-  # GitHub often starts these late or skips some, so we ask four times an hour to get about two.
+  # Backup only: GitHub starts these late or skips them. Normally the `next` job below starts the next run.
   schedule: [{ cron: '7,22,37,52 * * * *' }]
   workflow_dispatch:
 # Nothing is allowed by default; each job asks for only what it needs.
 permissions: {}
-concurrency: { group: pages, cancel-in-progress: false }
 jobs:
   # Reads outside websites, so it gets no permission to change anything.
   build:
@@ -30,6 +29,7 @@ jobs:
         with: { path: site }
   deploy:
     needs: build
+    concurrency: { group: pages, cancel-in-progress: false }
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: { pages: write, id-token: write }
@@ -37,3 +37,24 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  # Starts the next refresh about 5 minutes after this one began, the fastest rate GitHub offers
+  # for scheduled work. To stop: Actions > Refresh and publish > ... > Disable workflow.
+  # The next-refresh environment has a 4-minute wait timer, so no machine sits idle meanwhile.
+  # Without that timer the step below waits instead, so runs can never loop faster than this.
+  next:
+    needs: [build, deploy]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { actions: write }
+    environment: next-refresh
+    # Only one chain at a time: a newer run replaces an older one that is still waiting.
+    concurrency: { group: next-refresh, cancel-in-progress: true }
+    steps:
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          began=$(date -d "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)" +%s)
+          left=$(( began + 290 - $(date +%s) ))
+          if [ "$left" -gt 0 ]; then echo "Waiting $left seconds"; sleep "$left"; fi
+          for try in 1 2 3; do gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref main && exit 0; sleep 15; done
+          exit 1

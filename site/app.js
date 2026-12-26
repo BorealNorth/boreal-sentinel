@@ -165,16 +165,16 @@ function draw(){
  const tr=(c,...x)=>el('tr','',...x.map(v=>el(c,'',v))),k=data.exploited;$('kevH').textContent=t.kevH;
  $('kev').replaceChildren(...(k?[el('thead','',tr('th',...t.kevC)),el('tbody','',...k.items.map(x=>tr('td',link(x.cve,'https://nvd.nist.gov/vuln/detail/'+x.cve),x.product,day(x.added),x.ransomware?t.yes:t.no)))]:[el('tbody','',tr('td',t.cant))]));
 }
-// ---- Countdown. Updates come about every 30 minutes; after 75 without one we say so.
-const EVERY=30*6e4,LATE=75*6e4;let asking=0;
+// ---- Countdown. Updates come about every 6 minutes; after 20 without one we say so.
+const EVERY=6*6e4,LATE=20*6e4;let asking=0;
 function tick(){
  if(!data)return;
  const t=T[lang],age=Math.max(0,Date.now()-new Date(data.updated)),left=Math.ceil((EVERY-age)/1000),late=age>LATE,note=stale()?t.stale:late?t.late:data.partial?t.partial:'';
  $('dot').className=late?'bad':left>0?'ok':'due';$('ago').textContent=t.ago(Math.floor(age/6e4));$('ago').title=new Date(data.updated).toLocaleString(loc(),{dateStyle:'long',timeStyle:'short'});
  $('next').textContent=late?t.trouble:left>0?t.next(Math.floor(left/60)+':'+String(left%60).padStart(2,'0')):t.due;
  if($('notice').textContent!=note){$('notice').textContent=note;$('notice').hidden=!note}
- // Once an update is due, look for it every minute while the page is on screen.
- if(left<=0&&!document.hidden&&Date.now()-asking>6e4)refresh();
+ // Once an update is due, look for it twice a minute while the page is on screen.
+ if(left<=0&&!document.hidden&&Date.now()-asking>3e4)refresh();
 }
 let wide=innerWidth;addEventListener('resize',()=>{if(data&&innerWidth!=wide){wide=innerWidth;drawBoard();drawMap()}});
 $('find').oninput=e=>{query=e.target.value;if(data)drawBoard()};
@@ -185,7 +185,7 @@ const load=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;
 async function refresh(){
  asking=Date.now();if($('detail').open)return;
  const had=data?.updated,map=geo;
- try{data=await load('data.json')}catch{failed=true}
+ try{data=await load('data.json?'+Math.floor(Date.now()/3e4))}catch{failed=true}
  if(!geo)try{geo=await load('map.json')}catch{}
  // Redraw only when something changed, so nobody loses their place.
  if(!data||data.updated!=had||geo!=map||stale())draw();
