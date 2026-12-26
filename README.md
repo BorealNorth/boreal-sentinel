@@ -35,4 +35,5 @@ Some power files sit behind the utilities' public maps and can change without no
 - Change what counts as an incident: `scripts/parse.mjs`.
 
 ## Run locally
+After changing `site/app.js` or `site/style.css`, run `npm run stamp`.
 `npm test`, `npm run update`, then `npm start` and open http://localhost:8080

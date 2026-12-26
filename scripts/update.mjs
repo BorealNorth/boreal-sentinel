@@ -138,7 +138,8 @@ for (const [id, [name, url]] of Object.entries(SITES)) {
 }
 await mkdir(new URL('.', MEMORY), { recursive: true });
 await writeFile(MEMORY, JSON.stringify(sites));
-await writeFile(out('data.json'), JSON.stringify({ updated, partial: sources.some(s => !s.ok && !s.minor), services, cities, incidents, power, alerts, official, emergency, exploited }));
+const page = (await readFile(out('index.html'), 'utf8')).match(/app\.js\?v=(\w+)/)?.[1];
+await writeFile(out('data.json'), JSON.stringify({ updated, page, partial: sources.some(s => !s.ok && !s.minor), services, cities, incidents, power, alerts, official, emergency, exploited }));
 for (const l of ['en', 'fr']) {
   const items = [...(official[l] ?? []), ...(alerts[l] ?? []).map(i => ({ ...i, by: CCCS[l] })), ...(incidents ?? [])].sort((a, b) => b.date.localeCompare(a.date));
   await writeFile(out(`feed-${l}.xml`), P.rss(l === 'en' ? 'Boreal Sentinel' : 'Sentinelle boréale', process.env.SITE_URL ?? 'https://borealnorth.github.io/boreal-sentinel/', items));

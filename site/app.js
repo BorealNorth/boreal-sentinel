@@ -42,6 +42,9 @@ const MAJOR={BC:10000,ON:10000,QC:10000,NS:5000},OUT={BC:'https://www.bchydro.co
 const WATER={MB:'https://www.gov.mb.ca/water/drinking-water/advisory/map.html',NS:'https://novascotia.ca/nse/water/boiladvisory.asp',NL:'https://www.gov.nl.ca/ecc/waterres/drinkingwater/advisories/',NT:'https://www.hss.gov.nt.ca/en/services/boil-water-advisories'},FN='https://www.sac-isc.gc.ca/eng/1562856509704/1562856530304';
 // Crowded areas that get their own closer view.
 const SOUTH={BC:['Vancouver','Surrey','Victoria','Nanaimo','Kelowna','Kamloops'],ON:['Windsor','London','Kitchener','Guelph','Hamilton','Brampton','Mississauga','Toronto','Oshawa','Barrie'],QC:['Montréal','Montreal','Laval','Longueuil','Trois-Rivières','Sherbrooke','Québec','Quebec City','Gatineau']};
+// This page's own version. When a newer one is published, open pages reload themselves once.
+const MINE=document.querySelector('script[src]').src.split('v=')[1];
+function newer(){if(!data?.page||data.page==MINE)return false;try{if(sessionStorage.tried==data.page)return false;sessionStorage.tried=data.page}catch{return false}location.reload();return true}
 const FORM='https://docs.google.com/forms/d/e/1FAIpQLScR7XdZUZweibk-w3olXiP2WA_5kcNk81nSxbRhU1He8rFp9A/viewform';
 const $=id=>document.getElementById(id);
 // All feed text goes in through textContent, never as HTML.
@@ -186,6 +189,7 @@ async function refresh(){
  asking=Date.now();if($('detail').open)return;
  const had=data?.updated,map=geo;
  try{data=await load('data.json?'+Math.floor(Date.now()/3e4))}catch{failed=true}
+ if(newer())return;
  if(!geo)try{geo=await load('map.json')}catch{}
  // Redraw only when something changed, so nobody loses their place.
  if(!data||data.updated!=had||geo!=map||stale())draw();
