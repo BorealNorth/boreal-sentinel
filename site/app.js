@@ -1,6 +1,6 @@
 'use strict';
 const T={en:{name:'Boreal Sentinel',title:'Boreal Sentinel | Is it down? Canadian service status',contactH:'Work with us',contactP:'Collaboration, sponsorship, media, or a mistake to report. The form is hosted by Google.',contactB:'Open the contact form',tag:'Independent watch on Canada’s critical services',other:'Français',
- lv:{bad:'! Major problem',warn:'Worth watching',ok:'✓ Normal',unknown:'? Some checks failed'},
+ 
  good:'No major outages found',things:n=>n>1?n+' things to know right now':'1 thing to know right now',unsure:'We could not check everything',
  stale:'We are having trouble updating. We are working on it, and this page keeps trying. Old results are hidden, so please use the official pages for now.',late:'We are having trouble updating. We are working on it, and this page keeps trying. What you see may be out of date.',partial:'Some checks did not work this time. We will try them again at the next update.',fail:'Status could not be loaded. Please try again later.',ago:n=>n<1?'Updated just now':'Updated '+(n<60?n+' min':Math.floor(n/60)+' h '+n%60+' min')+' ago',next:x=>'Next update in about '+x,due:'Next update due any moment',trouble:'Update delayed',
  k:['services up','customers without power (BC, Ontario, Quebec, Nova Scotia)','federal cyber messages, last 45 days','reported incidents, last 14 days'],
@@ -22,7 +22,7 @@ const T={en:{name:'Boreal Sentinel',title:'Boreal Sentinel | Is it down? Canadia
  resP:'Add a feed to Teams, Slack or Outlook to get new items as they come.',res:[['Our feed (RSS)','feed-en.xml','Messages, alerts and incidents in one feed'],['Technology feed (RSS)','feed-tech.xml','Incidents at cloud and tech providers'],['National Cyber Threat Assessment 2027–2028','https://www.cyber.gc.ca/en/guidance/national-cyber-threat-assessment-2027-2028','Cyber Centre'],['Threat notification service','https://www.cyber.gc.ca/en/tools-services/national-cyber-threat-notification-system','Cyber Centre, for organizations'],['Baseline controls for small organizations','https://www.cyber.gc.ca/en/guidance/baseline-cyber-security-controls-small-and-medium-organizations','Cyber Centre'],['Cyber Centre tools and services','https://www.cyber.gc.ca/en/tools-services','Includes Assemblyline malware analysis'],['National Vulnerability Database','https://nvd.nist.gov/','NIST'],['Exploit prediction scores (EPSS)','https://www.first.org/epss/','FIRST'],['ATT&CK','https://attack.mitre.org/','MITRE attacker techniques']],
  priv:'Privacy: we count visits with Cloudflare Web Analytics, without cookies. We never see who you are.',foot:'Independent project, not connected to any government or company shown. “Up” means a company reports no serious problem or its website answers. Checks are automatic and can be wrong or late, so confirm on the official page. In an emergency, call 911. Headlines: Global News. Quebec outages: Hydro-Québec (CC BY-NC 4.0). Internet networks: IODA, Georgia Tech. Map: Natural Earth.'},
 fr:{name:'Sentinelle boréale',title:'Sentinelle boréale | En panne? État des services au Canada',contactH:'Travaillez avec nous',contactP:'Collaboration, commandite, médias ou erreur à signaler. Le formulaire est hébergé par Google.',contactB:'Ouvrir le formulaire',tag:'Veille indépendante des services essentiels du Canada',other:'English',
- lv:{bad:'! Problème majeur',warn:'À surveiller',ok:'✓ Normal',unknown:'? Vérifications incomplètes'},
+ 
  good:'Aucune panne majeure trouvée',things:n=>n>1?n+' choses à savoir maintenant':'1 chose à savoir maintenant',unsure:'Nous n’avons pas pu tout vérifier',
  stale:'Nous avons du mal à actualiser la page. Nous y travaillons, et la page continue d’essayer. Les anciens résultats sont masqués : consultez les pages officielles pour l’instant.',late:'Nous avons du mal à actualiser la page. Nous y travaillons, et la page continue d’essayer. Les résultats affichés peuvent être périmés.',partial:'Certaines vérifications ont échoué. Nous les reprendrons à la prochaine mise à jour.',fail:'Impossible de charger l’état. Réessayez plus tard.',ago:n=>n<1?'Actualisé à l’instant':'Actualisé il y a '+(n<60?n+' min':Math.floor(n/60)+' h '+n%60+' min'),next:x=>'Prochaine mise à jour dans environ '+x,due:'Mise à jour imminente',trouble:'Mise à jour retardée',
  k:['services en marche','clients sans électricité (C.-B., Ontario, Québec, Nouvelle-Écosse)','messages fédéraux sur la cybersécurité, 45 derniers jours','incidents signalés, 14 derniers jours'],
@@ -96,6 +96,8 @@ function drawBoard(){
  const t=T[lang],all=Object.keys(data.services).filter(i=>!from||(from=='X'?!['CA','US'].includes(sv(i).from):sv(i).from==from)),q=flat(query.trim());
  $('where').replaceChildren(...Object.entries(t.loc).map(([k,v])=>{const b=btn('',()=>{from=k;drawBoard();$('where').querySelector('[aria-pressed=true]').focus()},v);b.setAttribute('aria-pressed',from==k);return b}));
  const box=$('groups');
+ // While someone searches, results sit right under the search box.
+ $('net').hidden=!!q||!$('net').childElementCount;
  if(q){
   const near=i=>data.cities.filter(c=>[...c.power,...c.gas,...c.water].includes(i)).map(c=>c.en+' '+c.fr).join(' ');
   const r=all.filter(i=>flat(nm(i)+' '+t.g[sv(i).group]+' '+near(i)).includes(q)).sort(byRank);
@@ -197,6 +199,7 @@ function drawExp(){
   b=btn('day',()=>{onDay=onDay==d?'':d;if(kind=='tools')kind='all';allRows=false;drawExp();$('days').children[i].focus()},bar,el('span','dl',String(+d.slice(8))));b.title=say;b.setAttribute('aria-label',say);b.setAttribute('aria-pressed',onDay==d);return b}));
  $('kinds').setAttribute('aria-label',t.expH);
  $('kinds').replaceChildren(...['all','attack','alert','flaw','tools'].map((k,i)=>{const b=btn('chip',()=>{kind=k;allRows=false;if(k=='tools')onDay='';drawExp();$('kinds').children[i].focus()},...(KIND[k]?[sq(k)]:[]),t.kd[k]);b.setAttribute('aria-pressed',kind==k);return b}));
+ $('sigs').hidden=$('soc').hidden=!!seek.trim()&&kind!='tools';
  $('seek').placeholder=t.seek;$('seek').setAttribute('aria-label',t.seek);$('seek').hidden=kind=='tools';
  if(kind=='tools'){
   $('logSay').textContent=t.resP;$('log').className='tools2';$('logMore').hidden=true;
@@ -222,8 +225,8 @@ function draw(){
  const lead=b=>stale()?[]:I.filter(i=>sv(i).lead&&sv(i).lead.bad==b).slice(0,5).map(i=>[nm(i)+col+(sv(i).lead.net?t.netLead[sv(i).lead.net]:sv(i).lead.text?own(sv(i).lead.text):t.s.down),sv(i).url]);
  const bad=[...lead(true),...Object.keys(MAJOR).filter(k=>pw(k)>=MAJOR[k]).map(k=>[pn(k)+col+t.out(num(pw(k))),OUT[k]]),...(em||[]).filter(a=>a.severe).map(a=>[a.title+(a.area?' ('+a.area+')':''),'https://www.alertready.ca/']),...(al||[]).filter(a=>a.major&&since(a.date,168)).slice(0,2).map(a=>[a.title,a.link])];
  const watch=[...lead(false),...(off||[]).filter(a=>a.pin&&since(a.date,720)).map(a=>[a.by+col+a.title,a.link]),...(inc||[]).filter(a=>a.kind!='cyber'&&since(a.date,24)).slice(0,3).map(a=>[a.by+col+a.title,a.link])];
- const miss=stale()||data.partial,lv=bad.length?'bad':watch.length?'warn':miss?'unknown':'ok',n=bad.length+watch.length;
- $('level').className='pill '+lv;$('level').textContent=t.lv[lv];$('head').textContent=n?t.things(n):miss?t.unsure:t.good;
+ const miss=stale()||data.partial,n=bad.length+watch.length;
+ $('head').textContent=n?t.things(n):miss?t.unsure:t.good;
  $('top').replaceChildren(...bad.map(([x,u])=>el('li','',el('b','','! '),link(x,u))),...watch.map(([x,u])=>el('li','',link(x,u))));
  tick();drawCyber();
  const p=Object.keys(MAJOR).map(pw),q='?';
@@ -248,7 +251,7 @@ function tick(){
 let wide=innerWidth;addEventListener('resize',()=>{if(data&&innerWidth!=wide){wide=innerWidth;drawBoard();drawMap()}});
 $('find').oninput=e=>{query=e.target.value;if(data)drawBoard()};
 $('detail').onclick=e=>{if(e.target==$('detail'))$('detail').close()};
-$('logMore').onclick=()=>{allRows=!allRows;drawExp()};$('seek').oninput=e=>{seek=e.target.value;allRows=false;if(data)drawExp()};
+$('logMore').onclick=()=>{allRows=!allRows;drawExp()};$('seek').oninput=e=>{seek=e.target.value;allRows=false;onDay='';if(data)drawExp()};
 $('prov').onchange=e=>pick(e.target.value);$('all').onclick=()=>pick('');$('south').onclick=()=>{south=!south;drawMap()};
 $('lang').onclick=()=>{lang=lang=='en'?'fr':'en';store.lang=lang;history.replaceState(null,'',lang=='fr'?'?lang=fr':location.pathname);draw()};
 const load=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;return r.json()};
