@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { SITES, SECTORS, CANADIAN_TECH, ABROAD, CITIES, TECH, NETWORKS } from './places.mjs';
 import * as P from './parse.mjs';
 import * as T from './tech.mjs';
+import { AI, notices } from './ai.mjs';
 
 const headers = { 'user-agent': 'Mozilla/5.0 (compatible; StatusPage/1.0)' };
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -112,18 +113,24 @@ const getNetworks = async () => {
   return Object.fromEntries(Object.entries(found).map(([id, s]) => [id, !s || ours ? 'unknown' : s]));
 };
 
+// Security announcements by AI companies. Null when none of them could be read.
+const getAi = async () => {
+  const l = await Promise.all(AI.map(a => source(`${a.by} security posts`, a.url, 'ai', async () => notices(a, await text(a.url)), true)));
+  return l.every(x => !x) ? null : l.flatMap(x => x ?? []).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
+};
+
 const CCCS = { en: 'Canadian Centre for Cyber Security', fr: 'Centre canadien pour la cybersécurité' };
 const both = async (name, url, type, fn) => { const [en, fr] = await Promise.all(['en', 'fr'].map(l => source(`${name} (${l.toUpperCase()})`, url, type, () => fn(l)))); return { en, fr }; };
 const naad = text('https://rss.naad-adna.pelmorex.com/'); naad.catch(() => {});
 
-const [tech, incidents, power, alerts, centre, federal, emergency, exploited, networks] = await Promise.all([
+const [tech, incidents, power, alerts, centre, federal, emergency, exploited, networks, ai] = await Promise.all([
   getTech(), getNews(), getPower(),
   both('Cyber Centre alerts', 'https://www.cyber.gc.ca/en/alerts-advisories', 'official', async l => P.alerts(await text(`https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=alerts_advisories&lang=${l}`))),
   both('Cyber Centre news', 'https://www.cyber.gc.ca/en/rss-feeds', 'official', async l => P.official(await text(`https://www.cyber.gc.ca/api/cccs/rss/v1/get?feed=news_events_guidance&lang=${l}`))),
   both('Government of Canada news', 'https://www.canada.ca/en/news.html', 'official', async l => P.federal(await text(`https://api.io.canada.ca/io-server/gc/news/${l}/v2?sort=publishedDate&orderBy=desc&pick=1000&format=atom`))),
   both('Alert Ready public alerts', 'https://www.alertready.ca/', 'official', async l => P.publicAlerts(await naad, l)),
   source('CISA exploited flaws', 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog', 'official', async () => P.exploited(await text('https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'))),
-  getNetworks(),
+  getNetworks(), getAi(),
 ]);
 
 const sites = await checkSites();
@@ -153,11 +160,11 @@ for (const [id, [name, url]] of Object.entries(SITES)) {
 await mkdir(new URL('.', MEMORY), { recursive: true });
 await writeFile(MEMORY, JSON.stringify(sites));
 const page = (await readFile(out('index.html'), 'utf8')).match(/app\.js\?v=(\w+)/)?.[1];
-await writeFile(out('data.json'), JSON.stringify({ updated, page, partial: sources.some(s => !s.ok && !s.minor), services, cities, incidents, power, alerts, official, emergency, exploited }));
+await writeFile(out('data.json'), JSON.stringify({ updated, page, partial: sources.some(s => !s.ok && !s.minor), services, cities, incidents, power, alerts, official, emergency, exploited, ai }));
 for (const l of ['en', 'fr']) {
   const items = [...(official[l] ?? []), ...(alerts[l] ?? []).map(i => ({ ...i, by: CCCS[l] })), ...(incidents ?? [])].sort((a, b) => b.date.localeCompare(a.date));
   await writeFile(out(`feed-${l}.xml`), P.rss(l === 'en' ? 'Boreal Sentinel' : 'Sentinelle boréale', process.env.SITE_URL ?? 'https://borealsentinel.ca/', items));
 }
-const techItems = tech.flatMap(p => [...p.open, ...p.recent].filter(i => i.date).map(i => ({ ...i, by: p.name, link: p.url })));
+const techItems = tech.flatMap(p => [...p.open, ...p.recent].filter(i => i.date).map(i => ({ ...i, by: p.name, link: p.url }))).concat(ai ?? []);
 await writeFile(out('feed-tech.xml'), P.rss('Boreal Sentinel – Technology', process.env.SITE_URL ?? 'https://borealsentinel.ca/', techItems.sort((a, b) => b.date.localeCompare(a.date))));
 console.log(`Saved. ${sources.filter(s => s.ok).length} of ${sources.length} sources worked; ${Object.values(sites).filter(s => s.state === 'ok').length} of ${Object.keys(sites).length} websites answered.`);
