@@ -11,7 +11,7 @@ It then refreshes about every 5 minutes. To avoid keeping a machine idle, add a 
 
 ## How it works
 A scheduled job (about every 5 minutes; each run starts the next, with GitHub's timer as backup) reads official feeds and checks websites, then publishes static files. There is no server, login, database or cookie. Visits are counted with Cloudflare Web Analytics.
-- `scripts/ai.mjs`: security announcements by AI companies (Google, OpenAI, Anthropic, Mistral).
+- `scripts/ai.mjs`: security announcements by AI companies (Google, OpenAI, Anthropic, Mistral) and flaws in Microsoft's AI products.
 - `scripts/places.mjs`: services, cities and providers. `scripts/tech.mjs` and `scripts/parse.mjs`: how each feed is read.
 - `site/`: the page. `data.json` and the feeds are generated on each run.
 

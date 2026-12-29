@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { SITES, SECTORS, CANADIAN_TECH, ABROAD, CITIES, TECH, NETWORKS } from './places.mjs';
 import * as P from './parse.mjs';
 import * as T from './tech.mjs';
-import { AI, notices } from './ai.mjs';
+import { AI, MSRC, microsoft, notices } from './ai.mjs';
 
 const headers = { 'user-agent': 'Mozilla/5.0 (compatible; StatusPage/1.0)' };
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -115,8 +115,8 @@ const getNetworks = async () => {
 
 // Security announcements by AI companies. Null when none of them could be read.
 const getAi = async () => {
-  const l = await Promise.all(AI.map(a => source(`${a.by} security posts`, a.url, 'ai', async () => notices(a, await text(a.url)), true)));
-  return l.every(x => !x) ? null : l.flatMap(x => x ?? []).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
+  const l = await Promise.all([...AI.map(a => source(`${a.by} security posts`, a.url, 'ai', async () => notices(a, await text(a.url)), true)), source('Microsoft AI flaws', MSRC, 'ai', async () => microsoft(await text(MSRC)), true)]);
+  return l.every(x => !x) ? null : l.flatMap(x => x ?? []).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20);
 };
 
 const CCCS = { en: 'Canadian Centre for Cyber Security', fr: 'Centre canadien pour la cybersécurité' };

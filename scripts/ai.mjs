@@ -28,3 +28,18 @@ export function notices({ by, host, page }, body, now = Date.now()) {
     && now - Date.parse(i.date) < DAYS * 864e5 && INCIDENT.test(`${i.title}. ${i.text}`) && !OTHER.test(i.title) && !seen.has(i.link) && seen.add(i.link))
     .map(({ title, link, date }) => ({ by, title: title.slice(0, 180), link, date }));
 }
+
+// Microsoft's official list of flaws in its products (the Security Update Guide), AI products only.
+// These are flaws, not break-ins. A flaw appears once for each revision, so keep its first date.
+export const MSRC = 'https://api.msrc.microsoft.com/update-guide/rss';
+const MS_AI = /\b(copilot|azure openai|azure ai|ai foundry)\b/i;
+export function microsoft(xml, now = Date.now()) {
+  const all = feed(xml), first = new Map();
+  if (!all.length) throw new Error('empty Microsoft list');
+  for (const i of all) {
+    const [, id, name] = i.title.match(/^(CVE-\d{4}-\d{4,7})\s+(.+)$/) ?? [];
+    if (!id || !i.date || !MS_AI.test(name) || now - Date.parse(i.date) > 60 * 864e5) continue;
+    if (!first.has(id) || i.date < first.get(id).date) first.set(id, { by: 'Microsoft', title: name.replace(/^Microsoft /, '').slice(0, 180), id, flaw: true, date: i.date, link: `https://msrc.microsoft.com/update-guide/vulnerability/${id}` });
+  }
+  return [...first.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+}
