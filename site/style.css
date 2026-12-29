@@ -78,3 +78,4 @@ footer{color:var(--soft);font-size:15px}footer p{max-width:85ch}#contact{display
 @media(max-width:640px){.er{flex-direction:column;align-items:stretch;gap:0;padding:0 0 12px}.er .mc{align-self:flex-start;margin-left:16px}.ev{padding-bottom:8px}.ed{white-space:nowrap}}
 footer p+p{margin-top:10px}
 .bar1{padding-top:18px;padding-bottom:18px}.now{padding-top:22px}.now .cy{margin:0 0 clamp(24px,3vw,36px)}
+.by{font-weight:600}
