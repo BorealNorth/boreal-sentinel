@@ -10,6 +10,9 @@ function draw(){
  all('.ck input').forEach(e=>e.checked=ticks.has(e.dataset.i));
  all('.cn').forEach(e=>e.textContent=lang=='fr'?ticks.size+' sur 9 faits':ticks.size+' of 9 done');
 }
+// Set the language before the page appears, so nobody sees the wrong one flash by.
+document.documentElement.lang=lang;
+addEventListener('DOMContentLoaded',()=>{
 all('.sw').forEach(b=>b.onclick=()=>{
  // Stay on the same lesson when the language changes.
  const at=location.hash.replace(/^#(en|fr)-/,'');lang=lang=='en'?'fr':'en';store.lang=lang;
@@ -17,3 +20,4 @@ all('.sw').forEach(b=>b.onclick=()=>{
 all('.ck input').forEach(e=>e.onchange=()=>{e.checked?ticks.add(e.dataset.i):ticks.delete(e.dataset.i);store.ticks=[...ticks].join();draw()});
 all('.pr').forEach(b=>b.onclick=()=>print());
 draw();
+});

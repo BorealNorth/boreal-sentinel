@@ -91,3 +91,4 @@ nav.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px
 @media print{:root,.deck{color-scheme:light;background:#fff!important;color:#000!important;--ink:#000;--soft:#333;--bg:#fff;--tint:#fff;--link:#000;--line:#999}nav,button,.hn{display:none!important}.band{padding:12px 0}.lc,.ck label{border:1px solid #999;break-inside:avoid}body:has(#detail[open])>:not(#detail){display:none!important}#detail[open]{position:static;width:auto;max-width:none;max-height:none;overflow:visible;padding:0}}
 #nav a[href="#act"]{align-self:center;padding:6px 14px;border-radius:8px;background:#a3201a}
 .lesson .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,212px),1fr))}.lesson>p+p{margin-top:12px}
+html[lang=en] .lg[lang=fr],html[lang=fr] .lg[lang=en]{display:none}
