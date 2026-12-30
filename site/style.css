@@ -94,3 +94,4 @@ nav.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px
 html[lang=en] .lg[lang=fr],html[lang=fr] .lg[lang=en]{display:none}
 @media screen{#sheet{display:none}}
 #sheet ol{list-style:decimal;padding-left:26px;margin:14px 0}#sheet li{margin-top:10px;break-inside:avoid}#sheet p{margin-top:10px}
+.lesson .cards:has(>:nth-child(6)){grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
