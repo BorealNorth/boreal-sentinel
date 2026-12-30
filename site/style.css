@@ -81,7 +81,7 @@ footer p+p{margin-top:10px}
 .by{font-weight:600}
 .ain{grid-column:1/-1;padding:0 4px 8px}.ain p{margin-top:8px}
 /* help now, and the Learn page */
-.hp{margin:20px 0 14px;padding:20px;border-radius:12px;border:2px solid #ff9a8f}.hp h3{font-size:23px;font-weight:800}.hp p{color:var(--soft);margin:4px 0 14px}#helps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}.hb{min-height:64px;padding:12px 14px;border:0;background:#a3201a;color:#fff;text-align:left;line-height:1.3}.hb:hover{background:#b92a22}
+.hp{margin:20px 0 14px;padding:20px;border-radius:12px;border:2px solid #ff9a8f}.hp h3{font-size:23px;font-weight:800}.hp p{color:var(--soft);margin:4px 0 14px}#helps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}.hb{min-height:64px;padding:12px 14px;border:0;background:#a3201a;color:#fff;text-align:left;line-height:1.3}.hb:hover{background:#b92a22}
 #learn,.hn{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;padding:18px 20px;border-radius:12px;background:var(--tint)}#learn a,.cta{padding:12px 20px;border-radius:8px;background:#1746a2;color:#fff;font-weight:600;text-decoration:none}#learn a:hover,.cta:hover{text-decoration:underline}
 #detail ol{list-style:decimal;padding-left:24px;margin-top:12px}#detail ol li{margin-top:10px}
 .home{color:var(--ink);text-decoration:none}.home:hover small{text-decoration:underline}.hn{justify-content:flex-start;margin-top:4px}.hn .cta{background:#a3201a}
@@ -95,3 +95,4 @@ html[lang=en] .lg[lang=fr],html[lang=fr] .lg[lang=en]{display:none}
 @media screen{#sheet{display:none}}
 #sheet ol{list-style:decimal;padding-left:26px;margin:14px 0}#sheet li{margin-top:10px;break-inside:avoid}#sheet p{margin-top:10px}
 .lesson .cards:has(>:nth-child(6)){grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#detail .care{margin-top:14px;padding:10px 14px;border-left:4px solid #35b06a;background:rgba(53,176,106,.12);border-radius:6px}

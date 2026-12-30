@@ -18,3 +18,11 @@ test('file fingerprints are current (if not: npm run stamp)', () => {
 test('workflow actions are pinned to exact commits', () => {
   for (const [, v] of read('.github/workflows/publish.yml').matchAll(/uses: \S+@(\S+)/g)) assert.match(v, /^[0-9a-f]{40}$/);
 });
+
+test('every help guide exists in both languages with the same steps and the support line', () => {
+  const js = read('site/app.js');
+  const guides = [...js.matchAll(/^ (?:help:\{)?(locked|control|account|money|breach|photos|phone):\['[^']+',\[(.*?)'\]/gm)].map(m => [m[1], m[2].split("','").length]);
+  assert.equal(guides.length, 14);
+  assert.deepEqual(guides.slice(0, 7), guides.slice(7));
+  assert.equal(js.match(/care:'[^']*9-8-8/g).length, 2);
+});
