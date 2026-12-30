@@ -2,4 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://borealsentinel.ca/</loc><changefreq>hourly</changefreq></url>
 <url><loc>https://borealsentinel.ca/?lang=fr</loc><changefreq>hourly</changefreq></url>
+<url><loc>https://borealsentinel.ca/learn.html</loc><changefreq>monthly</changefreq></url>
+<url><loc>https://borealsentinel.ca/learn.html?lang=fr</loc><changefreq>monthly</changefreq></url>
 </urlset>
