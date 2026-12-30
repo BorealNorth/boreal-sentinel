@@ -229,7 +229,10 @@ function drawExp(){
 const LEARN=()=>F()?'learn.html?lang=fr':'learn.html';
 function showHelp(k){
  const t=T[lang],[h,steps,more]=t.help[k],d=$('detail');
- d.replaceChildren(el('div','dh',el('h3','',h)),el('ol','',...steps.map(s=>el('li','',s))),el('p','',link(...t.report)),el('p','',t.tel),...(more?[el('p','',link(...more))]:[]),
+ const body=()=>[el('ol','',...steps.map(s=>el('li','',s))),el('p','',link(...t.report)),el('p','',t.tel),...(more?[el('p','',link(...more))]:[])];
+ // Phones print pop-ups badly, so a plain copy of the steps waits on the page, visible only on paper.
+ $('sheet').replaceChildren(el('h2','',h),...body(),el('p','',t.name+' · borealsentinel.ca'));
+ d.replaceChildren(el('div','dh',el('h3','',h)),...body(),
   el('div','df',btn('',()=>print(),t.print),btn('',()=>d.close(),t.close)));
  d.setAttribute('aria-label',h);if(!d.open)d.showModal();d.scrollTop=0;
 }
@@ -277,6 +280,7 @@ function tick(){
 }
 let wide=innerWidth;addEventListener('resize',()=>{if(data&&innerWidth!=wide){wide=innerWidth;drawBoard();drawMap()}});
 $('find').oninput=e=>{query=e.target.value;if(data)drawBoard()};
+$('detail').onclose=()=>$('sheet').replaceChildren();
 $('detail').onclick=e=>{if(e.target==$('detail'))$('detail').close()};
 $('logMore').onclick=()=>{allRows=!allRows;drawExp()};$('seek').oninput=e=>{seek=e.target.value;allRows=false;onDay='';if(data)drawExp()};
 $('prov').onchange=e=>pick(e.target.value);$('all').onclick=()=>pick('');$('south').onclick=()=>{south=!south;drawMap()};
